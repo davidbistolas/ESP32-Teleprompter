@@ -86,7 +86,6 @@ void ui_File_Manager_screen_init(void)
     lv_obj_set_x(ui_Return_To_Set_List, -349);
     lv_obj_set_y(ui_Return_To_Set_List, 150);
     lv_obj_set_align(ui_Return_To_Set_List, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Return_To_Set_List, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(ui_Return_To_Set_List, ui_event_Return_To_Set_List, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_File_Manager, ui_event_File_Manager, LV_EVENT_ALL, NULL);

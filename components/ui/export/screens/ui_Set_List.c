@@ -153,8 +153,6 @@ void ui_Set_List_screen_init(void)
     lv_obj_set_x(ui_Return_To_Set_List_Picker, -349);
     lv_obj_set_y(ui_Return_To_Set_List_Picker, 150);
     lv_obj_set_align(ui_Return_To_Set_List_Picker, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Return_To_Set_List_Picker, 250,
-                                    (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Add_Song = lv_imgbtn_create(ui_Set_List_Control_Container);
     lv_imgbtn_set_src(ui_Add_Song, LV_IMGBTN_STATE_RELEASED, NULL, &ui_img_add_up_png, NULL);
@@ -164,7 +162,6 @@ void ui_Set_List_screen_init(void)
     lv_obj_set_x(ui_Add_Song, -349);
     lv_obj_set_y(ui_Add_Song, 150);
     lv_obj_set_align(ui_Add_Song, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Add_Song, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Remove_Song = lv_imgbtn_create(ui_Set_List_Control_Container);
     lv_imgbtn_set_src(ui_Remove_Song, LV_IMGBTN_STATE_RELEASED, NULL, &ui_img_delete_up_png, NULL);
@@ -174,7 +171,6 @@ void ui_Set_List_screen_init(void)
     lv_obj_set_x(ui_Remove_Song, -349);
     lv_obj_set_y(ui_Remove_Song, 150);
     lv_obj_set_align(ui_Remove_Song, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Remove_Song, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Save_Set_List = lv_imgbtn_create(ui_Set_List_Control_Container);
     lv_imgbtn_set_src(ui_Save_Set_List, LV_IMGBTN_STATE_RELEASED, NULL, &ui_img_save_up_png, NULL);
@@ -184,7 +180,6 @@ void ui_Set_List_screen_init(void)
     lv_obj_set_x(ui_Save_Set_List, -349);
     lv_obj_set_y(ui_Save_Set_List, 150);
     lv_obj_set_align(ui_Save_Set_List, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Save_Set_List, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Setlist_Blank_Panel = lv_obj_create(ui_Set_List_Control_Container);
     lv_obj_set_width(ui_Setlist_Blank_Panel, 350);
@@ -211,7 +206,6 @@ void ui_Set_List_screen_init(void)
     lv_obj_set_y(ui_Sort, 150);
     lv_obj_set_align(ui_Sort, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_Sort, LV_OBJ_FLAG_CHECKABLE);     /// Flags
-    lv_obj_set_style_transform_zoom(ui_Sort, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Move_Song_Up = lv_imgbtn_create(ui_Set_List_Control_Container);
     lv_imgbtn_set_src(ui_Move_Song_Up, LV_IMGBTN_STATE_RELEASED, NULL, &ui_img_scrollup_up_png, NULL);
@@ -222,7 +216,6 @@ void ui_Set_List_screen_init(void)
     lv_obj_set_y(ui_Move_Song_Up, 150);
     lv_obj_set_align(ui_Move_Song_Up, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_Move_Song_Up, LV_OBJ_FLAG_HIDDEN);     /// Flags
-    lv_obj_set_style_transform_zoom(ui_Move_Song_Up, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Move_Song_Down = lv_imgbtn_create(ui_Set_List_Control_Container);
     lv_imgbtn_set_src(ui_Move_Song_Down, LV_IMGBTN_STATE_RELEASED, NULL, &ui_img_scrolldown_up_png, NULL);
@@ -233,7 +226,6 @@ void ui_Set_List_screen_init(void)
     lv_obj_set_y(ui_Move_Song_Down, 150);
     lv_obj_set_align(ui_Move_Song_Down, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_Move_Song_Down, LV_OBJ_FLAG_HIDDEN);     /// Flags
-    lv_obj_set_style_transform_zoom(ui_Move_Song_Down, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(ui_Return_To_Set_List_Picker, ui_event_Return_To_Set_List_Picker, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Add_Song, ui_event_Add_Song, LV_EVENT_ALL, NULL);

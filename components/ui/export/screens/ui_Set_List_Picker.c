@@ -90,7 +90,6 @@ void ui_Set_List_Picker_screen_init(void)
     lv_obj_set_x(ui_Add_Set_List, -349);
     lv_obj_set_y(ui_Add_Set_List, 150);
     lv_obj_set_align(ui_Add_Set_List, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Add_Set_List, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Remove_Set_List = lv_imgbtn_create(ui_Set_List_Picker_Control_Container);
     lv_imgbtn_set_src(ui_Remove_Set_List, LV_IMGBTN_STATE_RELEASED, NULL, &ui_img_delete_up_png, NULL);
@@ -100,7 +99,6 @@ void ui_Set_List_Picker_screen_init(void)
     lv_obj_set_x(ui_Remove_Set_List, -349);
     lv_obj_set_y(ui_Remove_Set_List, 150);
     lv_obj_set_align(ui_Remove_Set_List, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Remove_Set_List, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Set_List_Picker_Blank_Panel = lv_obj_create(ui_Set_List_Picker_Control_Container);
     lv_obj_set_width(ui_Set_List_Picker_Blank_Panel, 480);

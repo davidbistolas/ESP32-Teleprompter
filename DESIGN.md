@@ -17,12 +17,14 @@ Items 0–2 come first because they shape the code design: storage locking, cros
 ### Hardware
 
 **Board:** Waveshare **ESP32-S3-Touch-LCD-7** (SKU 27078). [Docs](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7)
-- ESP32-S3N16R8 module: 16 MB flash, 8 MB PSRAM, BLE 5.
+- ESP32-S3 module with **8 MB flash** (the chip reports 8192k; Waveshare lists a 16 MB N16R8, but this unit has 8 MB) and 8 MB PSRAM, BLE 5.
 - 800×480 RGB display. 5-point capacitive touch over I²C (GPIO8/9, interrupt GPIO4).
 - CH422G I/O expander (on I²C), which controls the backlight (EXIO2), touch reset (EXIO1), SD chip-select (EXIO4) and the USB/CAN selector (EXIO5).
 - Two USB-C ports: **the ESP32-S3's built-in USB** (GPIO19/20) and a **USB-to-serial** port (UART1).
 
-**Framework:** **ESP-IDF 5.1 or later** (needed for the display fixes below). LVGL 8.3.11, matching the SquareLine export.
+**Framework:** **ESP-IDF 5.5.x** (using 5.5.6; Waveshare's docs use 5.5.2). 5.1 or later is needed for the display fixes below. ESP-IDF 6.x is deferred: Waveshare's demos target 5.x, and 6.x removed older driver interfaces they may rely on. LVGL 8.3.11, matching the SquareLine export.
+
+**Base project:** Waveshare's [`examples/ESP-IDF/08_lvgl_v8_demo`](https://github.com/waveshareteam/ESP32-S3-Touch-LCD-7) (LVGL 8.3 port with RGB display, GT911 touch and the CH422G I/O expander). `03_SD_Test` is the reference for the SD card setup. There's no USB disk example; that part is ours to write. Touch is turned on by `CONFIG_EXAMPLE_LCD_TOUCH_CONTROLLER_GT911` in `waveshare_rgb_lcd_port.h`.
 
 **Controller:** **Sonicake Pocket Control (QCT-4)**. [Product page](https://www.sonicake.com/products/pocket-control)
 - Four footswitches, one each for Next Song, Previous Song, Scroll Up and Scroll Down.
@@ -49,7 +51,7 @@ Items 0–2 come first because they shape the code design: storage locking, cros
 - **USB disk on the built-in USB port.** GPIO19/20 are shared with CAN, so the firmware must set **EXIO5 low** (USB) on the CH422G at startup. Debug logs go out the other port (USB-to-serial).
 - **SD card is on SPI** (MOSI 11, SCK 12, MISO 13), with chip-select on **CH422G EXIO4**, not a GPIO. Since the card is the only device on that bus, hold chip-select low permanently and configure the SPI driver with no chip-select pin. **To verify:** serving an SPI card as a USB disk. ESP-IDF's SD layer (`sdmmc_card_t`) works over both SPI and SDMMC, so the ESP-IDF USB-disk SD support should accept it. Test this before building on it.
 - **Display drift** (the picture shifts during heavy PSRAM or flash traffic) is a known problem on ESP32-S3 RGB displays. It's likely to show up during SD writes and USB transfers. Mitigations: an RGB **bounce buffer**, `CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y`, `CONFIG_LCD_RGB_RESTART_IN_VSYNC=y`, and lowering the pixel clock if needed. Start from Waveshare's ESP-IDF demo configuration, and test the display while the SD card and USB are busy.
-- **Memory:** 16 MB flash and 8 MB PSRAM is plenty for several compiled-in font sizes. Use the NimBLE Bluetooth stack (lighter than Bluedroid) and keep Wi-Fi off.
+- **Memory:** 8 MB flash and 8 MB PSRAM is plenty for several compiled-in font sizes. Use the NimBLE Bluetooth stack (lighter than Bluedroid) and keep Wi-Fi off.
 
 **Bluetooth MIDI**
 - **The teleprompter is the BLE central.** The Pocket Control advertises as a peripheral. The firmware scans for it (by name, "Pocket Control BLE", or by an address saved in the config), connects, subscribes to the BLE MIDI characteristic, and reconnects automatically after a dropout. Show the connection state on screen.

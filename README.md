@@ -21,7 +21,7 @@ This project is being **vibe-coded with [Claude](https://claude.ai)** (Anthropic
 
 | Part | Model |
 |---|---|
-| Display board | [Waveshare ESP32-S3-Touch-LCD-7](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7): ESP32-S3, 16 MB flash, 8 MB PSRAM, 7" 800×480 capacitive touch |
+| Display board | [Waveshare ESP32-S3-Touch-LCD-7](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7): ESP32-S3, 8 MB flash, 8 MB PSRAM, 7" 800×480 capacitive touch |
 | Foot controller | [Sonicake Pocket Control](https://www.sonicake.com/products/pocket-control) (Bluetooth MIDI), or any BLE MIDI controller that sends CC messages |
 | Storage | microSD card (FAT32) |
 
@@ -53,19 +53,29 @@ First line of lyrics...
 | Path | Contents |
 |---|---|
 | `Squareline/` | SquareLine Studio project (the source of truth for the screen layouts) |
-| `screens/`, `images/`, `ui*.c/h` | C code exported from SquareLine (LVGL 8.3.11). Don't edit by hand. |
+| `main/` | Firmware application code |
+| `components/ui/export/` | C code exported from SquareLine (LVGL 8.3.11). Don't edit by hand. |
+| `components/ui/` | Small hand-written wrapper that builds the export as an ESP-IDF component |
+| `components/waveshare_rgb_lcd_port/` | Display and touch setup from Waveshare's example code |
 | `DESIGN.md` | Design decisions, hardware notes, risks and open questions |
 | `CLAUDE.md` | Guidance for Claude Code when working in this repo |
 
-The repo will be reorganized into an ESP-IDF project (`main/` for the firmware, `components/ui/` for the SquareLine export). See `DESIGN.md`.
-
 ## Building
 
-Not buildable yet. The firmware will be an **ESP-IDF 5.1+** project. Build instructions will be added once the first firmware runs on the board.
+An **ESP-IDF 5.5.x** project, based on Waveshare's `08_lvgl_v8_demo` example for this board.
+
+```
+idf.py set-target esp32s3
+idf.py build
+idf.py -p COMx flash monitor
+```
+
+Flash over the board's **UART** USB-C port. So far the firmware only shows the touchscreen UI; the lists are empty. Build instructions will be added once the first firmware runs on the board.
 
 ## Credits
 
-- **Button icons:** [Font Awesome Free](https://fontawesome.com) by Fonticons, Inc., licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are exported as PNGs (`Squareline/assets/`) and compiled into the firmware as C image arrays (`images/`). The sizes and colours are modified.
+- **Button icons:** [Font Awesome Free](https://fontawesome.com) by Fonticons, Inc., licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are exported as PNGs (`Squareline/assets/`) and compiled into the firmware as C image arrays (`components/ui/export/images/`). The sizes and colours are modified.
+- **Display and touch setup:** from Waveshare's [ESP32-S3-Touch-LCD-7 examples](https://github.com/waveshareteam/ESP32-S3-Touch-LCD-7), originally Espressif example code (CC0 1.0).
 - **UI framework:** [LVGL](https://lvgl.io) (MIT License).
 - **Font:** Montserrat, bundled with LVGL ([SIL Open Font License 1.1](https://openfontlicense.org)).
 - **UI layout tool:** [SquareLine Studio](https://squareline.io).

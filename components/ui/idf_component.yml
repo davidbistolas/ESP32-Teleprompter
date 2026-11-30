@@ -1,0 +1,5 @@
+dependencies:
+  # Pinned to the version SquareLine Studio exports for.
+  lvgl/lvgl:
+    version: "8.3.11"
+    public: true

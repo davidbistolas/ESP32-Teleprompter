@@ -144,7 +144,6 @@ void ui_Song_Lyrics_screen_init(void)
     lv_obj_set_x(ui_Back_To_Setlist, -349);
     lv_obj_set_y(ui_Back_To_Setlist, 150);
     lv_obj_set_align(ui_Back_To_Setlist, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Back_To_Setlist, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Status_Panel = lv_obj_create(ui_Lyric_Control_Container);
     lv_obj_set_width(ui_Status_Panel, 250);
@@ -187,7 +186,6 @@ void ui_Song_Lyrics_screen_init(void)
     lv_obj_set_x(ui_Last_Song, -349);
     lv_obj_set_y(ui_Last_Song, 150);
     lv_obj_set_align(ui_Last_Song, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Last_Song, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Next_Song = lv_imgbtn_create(ui_Lyric_Control_Container);
     lv_imgbtn_set_src(ui_Next_Song, LV_IMGBTN_STATE_RELEASED, NULL, &ui_img_next_up_png, NULL);
@@ -197,7 +195,6 @@ void ui_Song_Lyrics_screen_init(void)
     lv_obj_set_x(ui_Next_Song, -349);
     lv_obj_set_y(ui_Next_Song, 150);
     lv_obj_set_align(ui_Next_Song, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Next_Song, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Lyric_Blank_Panel = lv_obj_create(ui_Lyric_Control_Container);
     lv_obj_set_width(ui_Lyric_Blank_Panel, 230);
@@ -221,7 +218,6 @@ void ui_Song_Lyrics_screen_init(void)
     lv_obj_set_x(ui_Scroll_Down, -349);
     lv_obj_set_y(ui_Scroll_Down, 150);
     lv_obj_set_align(ui_Scroll_Down, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Scroll_Down, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Scroll_Up = lv_imgbtn_create(ui_Lyric_Control_Container);
     lv_imgbtn_set_src(ui_Scroll_Up, LV_IMGBTN_STATE_RELEASED, NULL, &ui_img_scrollup_up_png, NULL);
@@ -231,7 +227,6 @@ void ui_Song_Lyrics_screen_init(void)
     lv_obj_set_x(ui_Scroll_Up, -349);
     lv_obj_set_y(ui_Scroll_Up, 150);
     lv_obj_set_align(ui_Scroll_Up, LV_ALIGN_CENTER);
-    lv_obj_set_style_transform_zoom(ui_Scroll_Up, 250, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(ui_Back_To_Setlist, ui_event_Back_To_Setlist, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Last_Song, ui_event_Last_Song, LV_EVENT_ALL, NULL);

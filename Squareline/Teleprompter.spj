@@ -447,22 +447,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -698,22 +683,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -1689,22 +1659,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -1953,22 +1908,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -2215,22 +2155,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -2466,22 +2391,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -2892,22 +2802,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -3148,22 +3043,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -3404,22 +3284,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -4419,6 +4284,7 @@
                   },
                   {
                     "nid": 1010,
+                    "flags": 1048576,
                     "strtype": "IMGBUTTON/Images",
                     "InheritedType": 1
                   },
@@ -4466,22 +4332,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -5199,22 +5050,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -5450,22 +5286,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -5872,22 +5693,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -6188,22 +5994,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -7098,22 +6889,7 @@
                   },
                   {
                     "part": "lv.PART.MAIN",
-                    "childs": [
-                      {
-                        "nid": 10000,
-                        "strtype": "_style/StyleState",
-                        "strval": "DEFAULT",
-                        "childs": [
-                          {
-                            "nid": 10050,
-                            "strtype": "_style/Transform_scale",
-                            "integer": 250,
-                            "InheritedType": 6
-                          }
-                        ],
-                        "InheritedType": 1
-                      }
-                    ],
+                    "childs": [],
                     "nid": 1090,
                     "strtype": "IMGBUTTON/Style_main",
                     "strval": "lv.PART.MAIN, Rectangle, Image, Text, Transform",
@@ -7571,7 +7347,7 @@
   },
   "animations": [],
   "selected_theme": "Default",
-  "selected_screen": "GUID16121772-357002S119205333",
+  "selected_screen": "GUID16800058-357030S167785333",
   "info": {
     "name": "Teleprompter.spj",
     "depth": 1,
@@ -7581,7 +7357,7 @@
     "offset_x": 0,
     "offset_y": 0,
     "shape": "RECTANGLE",
-    "pixel_aspect": 0.0,
+    "pixel_aspect": 1.0,
     "multilang": "DISABLE",
     "description": "Custom Lyric Teleprompter\n\nButton Colours: #0050a1 / #6084a8",
     "board": "Waveshare 7inch Dev Board",
@@ -7603,7 +7379,7 @@
     "separate_screen_save": false,
     "hierarchy_state_save": false,
     "reverse_event_order": false,
-    "backup_cnt": 21,
+    "backup_cnt": 22,
     "autosave_cnt": 0,
     "group_color_cnt": 0,
     "imagebytearrayprefix": "",

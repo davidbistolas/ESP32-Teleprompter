@@ -15,6 +15,43 @@ A hands-free lyrics teleprompter for live musicians. Build your set lists, put t
 - **Config Screen:** set the MIDI CC numbers, font size and scroll distance in a file on the SD card, with no recompiling, right on the device.
 - **Config file:** set the MIDI CC numbers, font size and scroll distance in a file on the SD card, with no recompiling.
 
+## Demo / Screenshots
+
+When the device powers on (it takes about a second or so to boot) the first view is the 'setlists' view - where you see a list of shows/setlists that you've created. 
+
+![Setlists view-the bootup screen](/images/setlists.jpg)
+
+Here you can also create a new (or copy an existing) setlist by tapping the "+" button. 
+
+![Setlists view-the bootup screen](/images/new-setlist.jpg)
+
+Selecting a setlist from this list brings the list up, showing the list of songs that are in the setlist. From here you can add/remove songs, and reorder them.
+
+![Setlist view](/images/setlist.jpg)
+
+Start your performance by selecting the first entry. Comments/Notes can be added to the setlist by editing them on your PC and adding ---your comment goes here--- to the set list. 
+
+```
+---set one---
+Freeze Frame
+Heart Of Rock And Roll.txt
+Good Thing
+Dance Hall Days
+.
+.
+
+```
+
+When loaded, the lyrics will appear on the screen. You can swipe up/down to scroll, or use the ^ v buttons in the tool bar at the bottom. The tool bar also shows the NEXT song in the setlist, as well as the CURRENT song. 
+
+![Lyric View](/images/lyrics-1.jpg)
+
+The device can be controlled via bluetooth midi as well. I've paired it with the inexpensive [Sonicake Pocket Control](https://www.sonicake.com/products/pocket-control). 
+
+![Demo Video](/images/teleprompter.mp4)
+
+The buttons are set to send cc 20, 21, 22 and 23- for last song, next song, scroll up, scroll down functionality. 
+
 ## Hardware
 
 | Part | Model |
@@ -141,3 +178,7 @@ Flash over the board's **UART** USB-C port. So far the firmware only shows the t
 ## License
 
 The project's own code and documentation are under BSD 3-Clause; see [LICENSE.md](LICENSE.md). Third-party assets listed under Credits keep their own licenses.
+
+## AI use disclaimer
+
+This project was built with the assistance of AI (Claude). 

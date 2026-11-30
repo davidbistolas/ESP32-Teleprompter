@@ -1,6 +1,7 @@
 idf_component_register(
     SRCS
         "main.c"
+        "midi_ble.c"
         "app_events.c"
         "board_io.c"
         "config.c"
@@ -23,7 +24,9 @@ idf_component_register(
         esp_driver_sdspi
         sdmmc
         fatfs
-        json)
+        json
+        bt
+        nvs_flash)
 
 # LVGL's own sources trip -Wformat on this toolchain (carried over from Waveshare's demo).
 idf_build_get_property(build_components BUILD_COMPONENTS)

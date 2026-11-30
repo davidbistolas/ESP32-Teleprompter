@@ -5,6 +5,7 @@
 #include "config.h"
 #include "esp_log.h"
 #include "lvgl.h"
+#include "midi_ble.h"
 #include "setlist.h"
 #include "song_library.h"
 #include "storage.h"
@@ -20,6 +21,9 @@ static lv_obj_t *s_usb_overlay;
 
 /* Small notice at the top of the screen when the card can't be used. */
 static lv_obj_t *s_storage_banner;
+
+/* Bluetooth symbol in the top-right corner: grey while searching, green when connected. */
+static lv_obj_t *s_midi_icon;
 
 /* ---------- overlays ---------- */
 
@@ -61,6 +65,34 @@ static lv_obj_t *create_storage_banner(void)
     return banner;
 }
 
+static lv_obj_t *create_midi_icon(void)
+{
+    lv_obj_t *icon = lv_label_create(lv_layer_top());
+    lv_obj_set_style_text_font(icon, &lv_font_montserrat_20, 0);
+    lv_label_set_text(icon, LV_SYMBOL_BLUETOOTH);
+    lv_obj_align(icon, LV_ALIGN_TOP_RIGHT, -6, 4);
+    lv_obj_add_flag(icon, LV_OBJ_FLAG_HIDDEN);   // until Bluetooth is up
+    return icon;
+}
+
+static void show_midi_state(midi_ble_state_t state)
+{
+    static midi_ble_state_t shown = MIDI_BLE_OFF;
+    if (state == MIDI_BLE_OFF) {
+        lv_obj_add_flag(s_midi_icon, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        lv_obj_clear_flag(s_midi_icon, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_style_text_color(s_midi_icon, state == MIDI_BLE_CONNECTED
+                                    ? lv_palette_main(LV_PALETTE_GREEN) : lv_color_hex(0x707070), 0);
+    }
+    if (state == MIDI_BLE_CONNECTED) {
+        ui_toast("Foot controller connected");
+    } else if (shown == MIDI_BLE_CONNECTED) {
+        ui_toast("Foot controller disconnected");
+    }
+    shown = state;
+}
+
 /* ---------- card events ---------- */
 
 /* The card is back (at startup, or after the computer ejected it): anything on it
@@ -70,6 +102,7 @@ static void reload_from_card(void)
     char problem[128];
     bool config_bad = config_load(problem, sizeof(problem)) != ESP_OK && problem[0];
     ui_lyrics_apply_config();
+    midi_ble_set_config(config_get());
 
     song_library_rebuild();
     setlist_scan();
@@ -112,6 +145,8 @@ void ui_glue_init(void)
     // Created last so they sit above anything else on the top layer.
     s_usb_overlay = create_usb_overlay();
     s_storage_banner = create_storage_banner();
+    s_midi_icon = create_midi_icon();
+    midi_ble_set_config(config_get());   // defaults until the card is read
 }
 
 void ui_glue_handle_event(const app_event_t *event)
@@ -130,6 +165,15 @@ void ui_glue_handle_event(const app_event_t *event)
             ESP_LOGI(TAG, "Reloading from the SD card");
             reload_from_card();
         }
+        break;
+    case APP_EVT_ACTION:
+        // Only while reading lyrics (dialogs only open on other screens), and not under the USB overlay.
+        if (lv_scr_act() == ui_Song_Lyrics && lv_obj_has_flag(s_usb_overlay, LV_OBJ_FLAG_HIDDEN)) {
+            ui_lyrics_action((app_action_t)event->arg);
+        }
+        break;
+    case APP_EVT_MIDI_STATE:
+        show_midi_state((midi_ble_state_t)event->arg);
         break;
     case APP_EVT_STORAGE_ERROR:
         lv_obj_add_flag(s_usb_overlay, LV_OBJ_FLAG_HIDDEN);

@@ -34,11 +34,16 @@ void app_events_init(app_event_handler_t handler)
 
 bool app_events_post(app_event_type_t type)
 {
+    return app_events_post_arg(type, 0);
+}
+
+bool app_events_post_arg(app_event_type_t type, int arg)
+{
     if (s_queue == NULL) {
         ESP_LOGW(TAG, "event %d dropped: queue not created", type);
         return false;
     }
-    app_event_t ev = { .type = type };
+    app_event_t ev = { .type = type, .arg = arg };
     if (xQueueSend(s_queue, &ev, 0) != pdTRUE) {
         ESP_LOGW(TAG, "event %d dropped: queue full", type);
         return false;

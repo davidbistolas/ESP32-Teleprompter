@@ -85,6 +85,19 @@ Items 0–2 come first because they shape the code design: storage locking, cros
 
 ## Decision log
 
+### 2026-11-30: Bluetooth MIDI implementation
+
+**Decision:**
+- **Stack and role:** NimBLE, central and observer roles only, host memory in PSRAM. Wi-Fi is never started.
+- **Finding the controller:** active scanning (the name is often only in the scan response), matched on `midi.device_name`. An empty name connects to the first device advertising the BLE MIDI service. The device scans continuously while not connected and rescans immediately after a dropout.
+- **Setup after connecting:** discover the MIDI service, its characteristic and the CCCD, then enable notifications. If the controller rejects that with "insufficient authentication/encryption", the device pairs ("just works", no passkey), bonds, and subscribes again. Bonds are kept in NVS. If the controller has forgotten the bond, the old one is deleted and pairing is retried.
+- **Messages:** the full BLE MIDI packet format (timestamps, running status, several messages per packet; sysex and real-time skipped). CC with value 0, Note Off and Note On with velocity 0 are ignored (switch releases). Channel 0 in the config means any channel. Every received message is logged (`midi_ble: ch 1 CC 20 value 127`), which helps when setting up the pedal.
+- **What actions do:** pedal actions only work on the Song Lyrics screen, where they do the same as Last/Next Song and Scroll Up/Down. They're ignored on other screens and while the USB overlay is up.
+- **Status:** a small Bluetooth symbol in the top-right corner of every screen, grey while searching and green when connected, plus a pop-up message on connect and disconnect.
+- **Partition table:** the firmware outgrew the 1.5 MB "single app large" app partition (fonts plus Bluetooth), so `partitions.csv` gives the app 4 MB. NVS and phy_init stay at the same offsets.
+
+**To verify with the real pedal:** whether it needs pairing, that its name matches "Pocket Control BLE" exactly, and that reconnection after power-cycling the pedal works.
+
 ### 2026-11-30: Config file and drive name
 
 **Config file:** `/config.json` in the card's root (JSON, read with ESP-IDF's cJSON). See the README for the format.

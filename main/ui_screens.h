@@ -7,6 +7,7 @@
  */
 
 #include <stddef.h>
+#include "config.h"
 
 #define UI_SCREEN_ANIM_MS 500   // same as SquareLine's screen changes
 
@@ -28,3 +29,4 @@ void ui_lyrics_init(void);
 void ui_lyrics_show(size_t set_index);
 void ui_lyrics_refresh(void);         // reload the current song (e.g. after USB)
 void ui_lyrics_apply_config(void);    // font and text colour from config_get()
+void ui_lyrics_action(app_action_t action);   // a foot switch: same as the on-screen buttons

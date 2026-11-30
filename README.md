@@ -25,6 +25,8 @@ This project is being **vibe-coded with [Claude](https://claude.ai)** (Anthropic
 | Foot controller | [Sonicake Pocket Control](https://www.sonicake.com/products/pocket-control) (Bluetooth MIDI), or any BLE MIDI controller that sends CC messages |
 | Storage | microSD card (FAT32) |
 
+The device finds the foot controller by its Bluetooth name (set in the config file) and connects by itself. There's no pairing step on the device. A Bluetooth symbol in the top-right corner turns green when the controller is connected. Set up the switches in the controller's own app first, then close that app so the controller is free to connect.
+
 Default foot controller mapping (MIDI channel 1, changeable in the config file):
 
 | CC | Action |
@@ -79,6 +81,7 @@ Supported: `{title}`, `{artist}`, `{start_of_chorus}`/`{soc}` and `{end_of_choru
 
 - `font_size`: 28, 34, 38 or 48.
 - `scroll_step_percent`: how far one scroll moves, as a percentage of the visible lyrics (10–100).
+- `device_name`: the controller's Bluetooth name. Leave it empty (`""`) to use the first Bluetooth MIDI device found.
 - `channel`: 1–16, or 0 for any channel.
 - `type`: `"cc"`, `"program"` or `"note"`; `number`: 0–127.
 

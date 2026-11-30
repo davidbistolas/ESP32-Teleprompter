@@ -176,7 +176,7 @@ static void apply_json(const cJSON *root)
         const cJSON *name = cJSON_GetObjectItemCaseSensitive(midi, "device_name");
         if (name) {
             const char *s = cJSON_GetStringValue(name);
-            if (s && *s && strlen(s) < sizeof(s_config.midi.device_name)) {
+            if (s && strlen(s) < sizeof(s_config.midi.device_name)) {   // "" = any BLE MIDI device
                 strcpy(s_config.midi.device_name, s);
             } else {
                 problem("\"%s\" should be the controller's Bluetooth name", "device_name");

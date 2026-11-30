@@ -44,7 +44,7 @@ typedef struct {
         uint8_t scroll_step_percent;   // of the visible lyrics height, 10-100
     } lyrics;
     struct {
-        char device_name[32];   // the controller's Bluetooth name
+        char device_name[32];   // the controller's Bluetooth name; "" = any BLE MIDI device
         uint8_t channel;        // 1-16, or 0 for any channel
         midi_binding_t actions[APP_ACTION_COUNT];
     } midi;

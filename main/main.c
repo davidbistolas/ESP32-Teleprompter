@@ -10,6 +10,8 @@
 #include "esp_lv_adapter.h"
 #include "app_events.h"
 #include "board_io.h"
+#include "midi_ble.h"
+#include "nvs_flash.h"
 #include "storage.h"
 #include "ui.h"
 #include "ui_glue.h"
@@ -70,5 +72,16 @@ void app_main(void)
     // A missing card is reported on screen; the rest of the UI still runs.
     if (storage_init() != ESP_OK) {
         ESP_LOGW(TAG, "Continuing without the SD card");
+    }
+
+    // NVS holds the Bluetooth pairing keys (and the radio's calibration data).
+    esp_err_t err = nvs_flash_init();
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        err = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(err);
+    if (midi_ble_init() != ESP_OK) {
+        ESP_LOGW(TAG, "Continuing without Bluetooth MIDI");
     }
 }

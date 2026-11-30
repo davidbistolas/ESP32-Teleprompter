@@ -95,16 +95,30 @@ static void on_scroll_button(lv_event_t *e)
     }
 }
 
-static void on_song_button(lv_event_t *e)
+static void step_song(int step)   // -1 = previous, +1 = next
 {
-    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
-        return;
-    }
-    int step = (int)(intptr_t)lv_event_get_user_data(e);
     if (step < 0 && s_current > 0) {
         ui_lyrics_show(s_current - 1);
     } else if (step > 0 && s_current + 1 < setlist_count()) {
         ui_lyrics_show(s_current + 1);
+    }
+}
+
+static void on_song_button(lv_event_t *e)
+{
+    if (lv_event_get_code(e) == LV_EVENT_CLICKED) {
+        step_song((int)(intptr_t)lv_event_get_user_data(e));
+    }
+}
+
+void ui_lyrics_action(app_action_t action)
+{
+    switch (action) {
+    case APP_ACTION_PREVIOUS_SONG: step_song(-1); break;
+    case APP_ACTION_NEXT_SONG:     step_song(1); break;
+    case APP_ACTION_SCROLL_UP:     scroll_lyrics(-1); break;
+    case APP_ACTION_SCROLL_DOWN:   scroll_lyrics(1); break;
+    default: break;
     }
 }
 

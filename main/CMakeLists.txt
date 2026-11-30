@@ -1,7 +1,29 @@
 idf_component_register(
-    SRCS "main.c"
+    SRCS
+        "main.c"
+        "app_events.c"
+        "board_io.c"
+        "config.c"
+        "song.c"
+        "song_library.c"
+        "storage.c"
+        "setlist.c"
+        "ui_file_manager.c"
+        "ui_glue.c"
+        "ui_lyrics.c"
+        "ui_picker.c"
+        "ui_set_list.c"
+        "ui_widgets.c"
     INCLUDE_DIRS "."
-    REQUIRES ui waveshare_rgb_lcd_port)
+    REQUIRES
+        ui
+        waveshare_rgb_lcd_port
+        driver
+        esp_driver_spi
+        esp_driver_sdspi
+        sdmmc
+        fatfs
+        json)
 
 # LVGL's own sources trip -Wformat on this toolchain (carried over from Waveshare's demo).
 idf_build_get_property(build_components BUILD_COMPONENTS)

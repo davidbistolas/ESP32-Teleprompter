@@ -36,17 +36,61 @@ Default foot controller mapping (MIDI channel 1, changeable in the config file):
 
 ## File formats
 
-**Songs** are `.txt` files with a short header, followed by the lyrics:
+Songs go in a `lyrics` folder on the SD card and set lists in a `sets` folder (the device creates `sets` if it's missing).
+
+**Songs** are `.txt` files using a subset of [LivePrompter's song tags](https://www.liveprompter.com/help/help-lp2/advanced/song-file-tags/), so LivePrompter files work as they are:
 
 ```
-Title: My Song
-Artist: The Band
-Duration: 3:45
+{title:My Song}
+{artist:The Band}
 
-First line of lyrics...
+First verse line...
+
+{c:Guitar solo}
+
+{soc}
+Chorus line...
+{eoc}
 ```
 
-**Set lists** are `.set` files that list one song filename per line, in performance order.
+Supported: `{title}`, `{artist}`, `{start_of_chorus}`/`{soc}` and `{end_of_chorus}`/`{eoc}` (chorus shown in its own colour), and `{comment}`/`{c}` (shown in the comment colour). Other tags are hidden. The colours are set in the config file.
+
+**Settings** are in `config.json` in the card's root folder. If it's missing, the device writes one with the defaults:
+
+```json
+{
+	"lyrics": {
+		"font_size": 38,
+		"text_color": "#FFFFFF",
+		"chorus_color": "#FFD54F",
+		"comment_color": "#4FC3F7",
+		"scroll_step_percent": 50
+	},
+	"midi": {
+		"device_name": "Pocket Control BLE",
+		"channel": 1,
+		"previous_song": { "type": "cc", "number": 20 },
+		"next_song": { "type": "cc", "number": 21 },
+		"scroll_up": { "type": "cc", "number": 22 },
+		"scroll_down": { "type": "cc", "number": 23 }
+	}
+}
+```
+
+- `font_size`: 28, 34, 38 or 48.
+- `scroll_step_percent`: how far one scroll moves, as a percentage of the visible lyrics (10–100).
+- `channel`: 1–16, or 0 for any channel.
+- `type`: `"cc"`, `"program"` or `"note"`; `number`: 0–127.
+
+Any setting can be left out. A mistake in the file shows a warning on screen, and the affected setting keeps its default.
+
+**Set lists** are `.set` files in `sets/` that list one song filename from `lyrics/` per line, in performance order. The set list's name is its filename. `.txt` can be left off, and blank lines are ignored. A song that isn't on the card stays in the list, marked "missing".
+
+```
+Africa.txt
+99 Red Balloons.txt
+Blister In the Sun
+```
 
 ## Repository layout
 

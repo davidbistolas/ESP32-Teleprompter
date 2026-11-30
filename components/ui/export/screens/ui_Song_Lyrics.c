@@ -7,11 +7,13 @@
 
 lv_obj_t * uic_Scroll_Up;
 lv_obj_t * uic_Scroll_Down;
-lv_obj_t * uic_Lyric_Blank_Panel;
+lv_obj_t * uic_Current_Song_Title;
+lv_obj_t * uic_Current_Song_Label;
+lv_obj_t * uic_Lyric_Title_Panel;
 lv_obj_t * uic_Next_Song;
 lv_obj_t * uic_Last_Song;
 lv_obj_t * uic_Next_Song_Label;
-lv_obj_t * uic_Status_Panel;
+lv_obj_t * uic_Next_Song_Status_Panel;
 lv_obj_t * uic_Back_To_Setlist;
 lv_obj_t * uic_Lyric_Control_Container;
 lv_obj_t * uic_Lyric_Container_Text_View;
@@ -24,12 +26,14 @@ lv_obj_t * ui_Lyric_Container_Panel = NULL;
 lv_obj_t * ui_Lyric_Container_Text_View = NULL;
 lv_obj_t * ui_Lyric_Control_Container = NULL;
 lv_obj_t * ui_Back_To_Setlist = NULL;
-lv_obj_t * ui_Status_Panel = NULL;
+lv_obj_t * ui_Next_Song_Status_Panel = NULL;
 lv_obj_t * ui_Next_Song_Label = NULL;
 lv_obj_t * ui_Next_Song_Title = NULL;
 lv_obj_t * ui_Last_Song = NULL;
 lv_obj_t * ui_Next_Song = NULL;
-lv_obj_t * ui_Lyric_Blank_Panel = NULL;
+lv_obj_t * ui_Lyric_Title_Panel = NULL;
+lv_obj_t * ui_Current_Song_Label = NULL;
+lv_obj_t * ui_Current_Song_Title = NULL;
 lv_obj_t * ui_Scroll_Down = NULL;
 lv_obj_t * ui_Scroll_Up = NULL;
 // event funtions
@@ -145,21 +149,21 @@ void ui_Song_Lyrics_screen_init(void)
     lv_obj_set_y(ui_Back_To_Setlist, 150);
     lv_obj_set_align(ui_Back_To_Setlist, LV_ALIGN_CENTER);
 
-    ui_Status_Panel = lv_obj_create(ui_Lyric_Control_Container);
-    lv_obj_set_width(ui_Status_Panel, 250);
-    lv_obj_set_height(ui_Status_Panel, 50);
-    lv_obj_set_x(ui_Status_Panel, -214);
-    lv_obj_set_y(ui_Status_Panel, 193);
-    lv_obj_set_align(ui_Status_Panel, LV_ALIGN_BOTTOM_LEFT);
-    lv_obj_clear_flag(ui_Status_Panel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_Status_Panel, lv_color_hex(0x000000),
+    ui_Next_Song_Status_Panel = lv_obj_create(ui_Lyric_Control_Container);
+    lv_obj_set_width(ui_Next_Song_Status_Panel, 250);
+    lv_obj_set_height(ui_Next_Song_Status_Panel, 50);
+    lv_obj_set_x(ui_Next_Song_Status_Panel, -214);
+    lv_obj_set_y(ui_Next_Song_Status_Panel, 193);
+    lv_obj_set_align(ui_Next_Song_Status_Panel, LV_ALIGN_BOTTOM_LEFT);
+    lv_obj_clear_flag(ui_Next_Song_Status_Panel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_Next_Song_Status_Panel, lv_color_hex(0x000000),
                               (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_Status_Panel, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_Status_Panel, lv_color_hex(0x000000),
+    lv_obj_set_style_bg_opa(ui_Next_Song_Status_Panel, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_Next_Song_Status_Panel, lv_color_hex(0x000000),
                                   (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_Status_Panel, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_Next_Song_Status_Panel, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_Next_Song_Label = lv_label_create(ui_Status_Panel);
+    ui_Next_Song_Label = lv_label_create(ui_Next_Song_Status_Panel);
     lv_obj_set_width(ui_Next_Song_Label, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_Next_Song_Label, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_Next_Song_Label, -10);
@@ -169,7 +173,7 @@ void ui_Song_Lyrics_screen_init(void)
     lv_obj_set_flex_align(ui_Next_Song_Label, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_label_set_text(ui_Next_Song_Label, "Next:");
 
-    ui_Next_Song_Title = lv_label_create(ui_Status_Panel);
+    ui_Next_Song_Title = lv_label_create(ui_Next_Song_Status_Panel);
     lv_obj_set_width(ui_Next_Song_Title, lv_pct(100));
     lv_obj_set_height(ui_Next_Song_Title, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_Next_Song_Title, -10);
@@ -196,19 +200,38 @@ void ui_Song_Lyrics_screen_init(void)
     lv_obj_set_y(ui_Next_Song, 150);
     lv_obj_set_align(ui_Next_Song, LV_ALIGN_CENTER);
 
-    ui_Lyric_Blank_Panel = lv_obj_create(ui_Lyric_Control_Container);
-    lv_obj_set_width(ui_Lyric_Blank_Panel, 230);
-    lv_obj_set_height(ui_Lyric_Blank_Panel, 50);
-    lv_obj_set_x(ui_Lyric_Blank_Panel, -214);
-    lv_obj_set_y(ui_Lyric_Blank_Panel, 193);
-    lv_obj_set_align(ui_Lyric_Blank_Panel, LV_ALIGN_CENTER);
-    lv_obj_clear_flag(ui_Lyric_Blank_Panel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_color(ui_Lyric_Blank_Panel, lv_color_hex(0x000000),
+    ui_Lyric_Title_Panel = lv_obj_create(ui_Lyric_Control_Container);
+    lv_obj_set_width(ui_Lyric_Title_Panel, 230);
+    lv_obj_set_height(ui_Lyric_Title_Panel, 50);
+    lv_obj_set_x(ui_Lyric_Title_Panel, -214);
+    lv_obj_set_y(ui_Lyric_Title_Panel, 193);
+    lv_obj_set_align(ui_Lyric_Title_Panel, LV_ALIGN_CENTER);
+    lv_obj_clear_flag(ui_Lyric_Title_Panel, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_Lyric_Title_Panel, lv_color_hex(0x000000),
                               (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_Lyric_Blank_Panel, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_color(ui_Lyric_Blank_Panel, lv_color_hex(0x000000),
+    lv_obj_set_style_bg_opa(ui_Lyric_Title_Panel, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(ui_Lyric_Title_Panel, lv_color_hex(0x000000),
                                   (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_opa(ui_Lyric_Blank_Panel, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(ui_Lyric_Title_Panel, 255, (lv_style_selector_t)LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Current_Song_Label = lv_label_create(ui_Lyric_Title_Panel);
+    lv_obj_set_width(ui_Current_Song_Label, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Current_Song_Label, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_Current_Song_Label, -10);
+    lv_obj_set_y(ui_Current_Song_Label, -10);
+    lv_obj_set_align(ui_Current_Song_Label, LV_ALIGN_BOTTOM_LEFT);
+    lv_obj_set_flex_flow(ui_Current_Song_Label, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_Current_Song_Label, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_label_set_text(ui_Current_Song_Label, "Current:");
+
+    ui_Current_Song_Title = lv_label_create(ui_Lyric_Title_Panel);
+    lv_obj_set_width(ui_Current_Song_Title, lv_pct(100));
+    lv_obj_set_height(ui_Current_Song_Title, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_Current_Song_Title, -10);
+    lv_obj_set_y(ui_Current_Song_Title, 0);
+    lv_obj_set_flex_flow(ui_Current_Song_Title, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_Current_Song_Title, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_label_set_text(ui_Current_Song_Title, "Song Title Goes Here.");
 
     ui_Scroll_Down = lv_imgbtn_create(ui_Lyric_Control_Container);
     lv_imgbtn_set_src(ui_Scroll_Down, LV_IMGBTN_STATE_RELEASED, NULL, &ui_img_scrolldown_up_png, NULL);
@@ -239,11 +262,13 @@ void ui_Song_Lyrics_screen_init(void)
     uic_Lyric_Container_Text_View = ui_Lyric_Container_Text_View;
     uic_Lyric_Control_Container = ui_Lyric_Control_Container;
     uic_Back_To_Setlist = ui_Back_To_Setlist;
-    uic_Status_Panel = ui_Status_Panel;
+    uic_Next_Song_Status_Panel = ui_Next_Song_Status_Panel;
     uic_Next_Song_Label = ui_Next_Song_Label;
     uic_Last_Song = ui_Last_Song;
     uic_Next_Song = ui_Next_Song;
-    uic_Lyric_Blank_Panel = ui_Lyric_Blank_Panel;
+    uic_Lyric_Title_Panel = ui_Lyric_Title_Panel;
+    uic_Current_Song_Label = ui_Current_Song_Label;
+    uic_Current_Song_Title = ui_Current_Song_Title;
     uic_Scroll_Down = ui_Scroll_Down;
     uic_Scroll_Up = ui_Scroll_Up;
 
@@ -266,8 +291,8 @@ void ui_Song_Lyrics_screen_destroy(void)
     ui_Lyric_Control_Container = NULL;
     uic_Back_To_Setlist = NULL;
     ui_Back_To_Setlist = NULL;
-    uic_Status_Panel = NULL;
-    ui_Status_Panel = NULL;
+    uic_Next_Song_Status_Panel = NULL;
+    ui_Next_Song_Status_Panel = NULL;
     uic_Next_Song_Label = NULL;
     ui_Next_Song_Label = NULL;
     ui_Next_Song_Title = NULL;
@@ -275,8 +300,12 @@ void ui_Song_Lyrics_screen_destroy(void)
     ui_Last_Song = NULL;
     uic_Next_Song = NULL;
     ui_Next_Song = NULL;
-    uic_Lyric_Blank_Panel = NULL;
-    ui_Lyric_Blank_Panel = NULL;
+    uic_Lyric_Title_Panel = NULL;
+    ui_Lyric_Title_Panel = NULL;
+    uic_Current_Song_Label = NULL;
+    ui_Current_Song_Label = NULL;
+    uic_Current_Song_Title = NULL;
+    ui_Current_Song_Title = NULL;
     uic_Scroll_Down = NULL;
     ui_Scroll_Down = NULL;
     uic_Scroll_Up = NULL;

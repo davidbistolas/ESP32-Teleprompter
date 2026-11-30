@@ -9,7 +9,7 @@ A running log of UI decisions for the Teleprompter, with the reasons behind them
 2. **Bluetooth MIDI control** of Next Song, Previous Song, Scroll Up and Scroll Down. No long press: each message moves one fixed step, set in the config file.
 3. **Read set lists** (`*.set`) from the SD card.
 4. **Write set lists** (`*.set`) to the SD card.
-5. **Read songs** (`*.txt`) from the SD card. Each file starts with `Title:`, `Artist:` and `Duration:` on separate lines. These fill in the rows on the File Manager and Set List screens.
+5. **Read songs** (`*.txt`) from the SD card. Songs use LivePrompter tags (`{title:…}`, `{artist:…}`, chorus and comment tags; see the decision log). Title and artist fill in the rows on the File Manager and Set List screens.
 6. **Edit set lists on the device:** add, remove and reorder songs.
 
 Items 0–2 come first because they shape the code design: storage locking, cross-task events and runtime settings.
@@ -49,7 +49,7 @@ Items 0–2 come first because they shape the code design: storage locking, cros
 
 **Hardware**
 - **USB disk on the built-in USB port.** GPIO19/20 are shared with CAN, so the firmware must set **EXIO5 low** (USB) on the CH422G at startup. Debug logs go out the other port (USB-to-serial).
-- **SD card is on SPI** (MOSI 11, SCK 12, MISO 13), with chip-select on **CH422G EXIO4**, not a GPIO. Since the card is the only device on that bus, hold chip-select low permanently and configure the SPI driver with no chip-select pin. **To verify:** serving an SPI card as a USB disk. ESP-IDF's SD layer (`sdmmc_card_t`) works over both SPI and SDMMC, so the ESP-IDF USB-disk SD support should accept it. Test this before building on it.
+- **SD card is on SPI** (MOSI 11, SCK 12, MISO 13), with chip-select on **CH422G EXIO4**, not a GPIO. Since the card is the only device on that bus, hold chip-select low permanently and configure the SPI driver with no chip-select pin. **Verified:** esp_tinyusb's SD-card storage serves the SPI card as a USB disk.
 - **Display drift** (the picture shifts during heavy PSRAM or flash traffic) is a known problem on ESP32-S3 RGB displays. It's likely to show up during SD writes and USB transfers. Mitigations: an RGB **bounce buffer**, `CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y`, `CONFIG_LCD_RGB_RESTART_IN_VSYNC=y`, and lowering the pixel clock if needed. Start from Waveshare's ESP-IDF demo configuration, and test the display while the SD card and USB are busy.
 - **Memory:** 8 MB flash and 8 MB PSRAM is plenty for several compiled-in font sizes. Use the NimBLE Bluetooth stack (lighter than Bluedroid) and keep Wi-Fi off.
 
@@ -74,7 +74,7 @@ Items 0–2 come first because they shape the code design: storage locking, cros
 **Song and set list files**
 - **Character set:** the built-in Montserrat fonts are ASCII only. Accented letters (é, ñ) and "smart" quotes from word processors will show as boxes. Generate the lyrics font with a Latin-1 range (LVGL font converter), and/or convert smart quotes to plain ones on load.
 - **Encoding details:** strip a UTF-8 BOM and accept both CRLF and LF line endings.
-- **Song header:** read `Key: value` lines at the top until the first line that isn't one (or a blank line). Accept keys in any letter case and in any order. If Title is missing, use the filename. Duration is `m:ss`, which makes a total set time possible later.
+- **Song tags:** see "Song files use LivePrompter (ChordPro-style) tags" in the decision log. For the song lists, read only until both `{title}` and `{artist}` are found (or a lyric line), so indexing stays fast.
 - **Startup speed:** filling the song list means opening every `.txt` file. With hundreds of songs, read only the first few lines of each, and build the index once at startup and after each USB eject, not every time the screen opens.
 - **`.set` format:** one song filename per line, in order. A song listed in a set but missing from the card should still appear, marked as missing, so it isn't silently dropped.
 - **Safe writes:** write a set list to a temporary file, then rename it over the old one, so a power cut mid-save can't corrupt it.
@@ -85,13 +85,78 @@ Items 0–2 come first because they shape the code design: storage locking, cros
 
 ## Decision log
 
+### 2026-11-30: Config file and drive name
+
+**Config file:** `/config.json` in the card's root (JSON, read with ESP-IDF's cJSON). See the README for the format.
+- **Sections:** `lyrics` holds `font_size`, `text_color`, `chorus_color`, `comment_color` and `scroll_step_percent`. `midi` holds `device_name`, `channel`, and one `{type, number}` per action (`previous_song`, `next_song`, `scroll_up`, `scroll_down`).
+- **Font sizes:** Montserrat 28, 34, 38 and 48 are compiled in. Any other size picks the nearest one and shows a warning.
+- **Missing file:** the defaults are written to the card, so there's a template to edit.
+- **Errors:** a JSON syntax error means all defaults. A bad value keeps that setting's default. The first problem is shown on screen for 8 seconds.
+- **When it's read:** at startup and after every USB eject, along with the songs and set lists.
+- **MIDI channel 0** means any channel.
+
+**Drive name:** the USB disk reports itself as "DIY Teleprompter" (SCSI inquiry). esp_tinyusb hard-codes "TinyUSB TEST MSC Storage" in `tud_msc_inquiry_cb`. TinyUSB calls the weak `tud_msc_inquiry2_cb` first, so we override that and esp_tinyusb stays unpatched. The name in Explorer is still the card's FAT volume label.
+
+### 2026-11-30: Set list editing on the device
+
+**Decision:**
+- **Folders:** songs in `/lyrics`, set lists in `/sets` (created if missing). A set list's name is its filename without `.set`.
+- **`.set` format:** one song filename per line. Lines are trimmed; blank lines are skipped; `.txt` may be left off; any folder part is dropped. Song lookup is case-insensitive, like FAT. Files are written with CRLF.
+- **Edits save immediately.** Adding, removing and reordering songs each rewrite the file at once (temporary file, then rename). There's no unsaved state to lose on stage, and nothing to confirm when leaving a screen. A `.set.tmp` left by a power cut between the delete and the rename is recovered on the next scan.
+- **Save button = "Save a copy as…"**, using the keyboard prompt. The copy becomes the open set list. Since edits already save, a plain Save would do nothing.
+- **Add Set List (Picker)** asks for a name, creates an empty set list and opens it on the Set List screen.
+- **Remove Set List (Picker)** arms a delete mode (rows turn red, "Tap a set list to delete it"). The next tap asks for confirmation; pressing Remove again cancels. Song files are never deleted.
+- **Remove Song (Set List):** in sort mode, removes the selected song straight away. Otherwise it arms a remove mode like the Picker's, without confirmation, since a song is easy to add back.
+- **Sort mode:** as decided earlier (Sort toggle or long-press a song, then Move Up/Down, which also repeat while held). Leaving the screen leaves sort mode. Row taps use `SHORT_CLICKED`, so releasing a long press doesn't also open the song.
+- **File Manager:** lists every song (title and artist) with a check mark on songs already in the set. A tap toggles: it adds the song to the end of the set or removes it. The screen stays open. Its rows are built once per library reload and only the check marks are updated when it opens.
+- **Missing songs** stay in the set, shown with the filename and a red "missing". Opening one shows "Song file not found".
+- **Set list name** is shown in the Set List screen's bottom-bar blank panel, as a label created in code.
+- **After the computer ejects the card**, everything is reread: library, set list names and the open set list. If the open set list's file is gone, the device returns to the Picker.
+
+**Why:** these settle the open questions on Save, Add Set List, Remove Song and the folder layout in the simplest way that's safe on stage.
+
+**Known limitation:** a write in progress when the computer takes the card (USB resume) isn't locked against the unmount. Writes are a few hundred bytes, so the window is small. A storage lock is still planned.
+
+### 2026-11-29: Song files use LivePrompter (ChordPro-style) tags
+
+**Decision:** Song files use a subset of [LivePrompter's song file tags](https://www.liveprompter.com/help/help-lp2/advanced/song-file-tags/), so existing lyric files work without being rewritten. This replaces the planned `Title:` / `Artist:` / `Duration:` header.
+
+**Syntax:** `{tag:value}` or `{tag}`, alone on its own line, starting at the beginning of the line.
+
+**Supported tags:**
+
+| Tag | Alias | Effect |
+|---|---|---|
+| `{title:…}` | | Song title in the lists. Falls back to the filename if missing. |
+| `{artist:…}` | | Artist in the lists. |
+| `{start_of_chorus}` / `{end_of_chorus}` | `{soc}` / `{eoc}` | Lines in between are shown in the chorus colour. |
+| `{comment:…}` | `{c:…}` | The text is shown as its own line in the comment colour. |
+
+**Unsupported tags** (e.g. `{book:…}`, and non-tags such as `{outro}`) are hidden, as in LivePrompter.
+
+**Parsing rules** (checked against the user's 79 song files):
+- Tag names are case-insensitive, and values are trimmed (`{title: Africa}` is common). `{artists:…}` is accepted as `{artist:…}`; 14 files use it.
+- `{soc}` switches the chorus colour on and `{eoc}` switches it off, so an unclosed `{soc}` runs to the end of the song, and doubled or stray tags do no harm. Five files rely on this.
+- Strip a UTF-8 BOM (64 files have one) and accept CRLF or LF.
+- The lyrics font is ASCII only. Curly quotes, dashes and ellipses are converted to plain ASCII; any other non-ASCII character shows as `?`. The user is cleaning accented and garbled characters out of the files.
+- Braces in the middle of a line (`No {repeating delay}`) and `[Post-Chorus]` are ordinary lyric text.
+
+**Colours:** normal text, chorus and comment colours come from the config file, with built-in defaults.
+
+**Why:** the user's lyric files already use these tags. A recognised format also lets the same files be used in LivePrompter.
+
+**Implementation notes:**
+- Colours use the label's built-in recolouring (`lv_label_set_recolor`, `#rrggbb text#`) in the existing `Lyric_Container_Text_View` label. No SquareLine change is needed.
+- A colour code can't span a line break, so each coloured line gets its own colour code.
+- `#` starts a colour code, so the loader must double every `#` in the lyrics (e.g. `C#m` becomes `C##m`), which LVGL displays as a single `#`.
+
 ### 2026-11-29: File Manager is read-only (no Add/Remove File)
 
 **Decision:** Remove the Add File and Remove File buttons. Song files are managed only from a computer over USB. The File Manager becomes the song picker for **Add Song**.
 
 **Why:** With files arriving over USB, Add File has nothing to do. Deleting files on a touchscreen, possibly on stage, is risky and gains little. The device then never writes to the songs folder; only set lists are written.
 
-**Proposed (not yet confirmed):** tapping a song adds it to the current set list, marks it (checkmark or brief highlight) and stays on the screen so several can be added in a row. Keep one Back button on the bottom bar so swipe-right isn't the only way back.
+**Superseded by the 2026-11-30 entry** (tap toggles the song in the set). Originally proposed: tapping a song adds it to the current set list, marks it (checkmark or brief highlight) and stays on the screen so several can be added in a row. Keep one Back button on the bottom bar so swipe-right isn't the only way back.
 
 ### 2026-11-29: Lyrics shown in a label, not a textarea
 
@@ -103,7 +168,7 @@ Items 0–2 come first because they shape the code design: storage locking, cros
 
 **Decision:** Songs and set lists are stored on the SD card. When plugged into a computer, the device appears as a USB disk so files can be added and edited there.
 
-**Format:** plain text so files are easy to edit on a computer. Songs are `*.txt` files with a `Title:` / `Artist:` / `Duration:` header, and set lists are `*.set` files (see "Initial project scope"). The folder layout (e.g. `/songs/` and `/setlists/`) isn't decided yet.
+**Format:** plain text so files are easy to edit on a computer. Songs are `*.txt` files using LivePrompter tags (see the decision entry above), and set lists are `*.set` files (see "Initial project scope"). Folders: `/lyrics` and `/sets` (see the 2026-11-30 entry).
 
 **Constraint:** the computer and the device must never write to the card at the same time. While USB is connected, the device locks the card: show a "Connected to computer" message and disable editing. After the computer ejects it, reread the card.
 
@@ -183,11 +248,5 @@ Superseded the same day by the multiple-set-lists decision above. The original r
 
 ## Open questions
 
-- **Save vs. existing set lists:** after editing an existing set list, does Save overwrite it or always ask for a name ("Save As")? Does leaving sort mode save automatically?
-- **Add Set List (Picker):** does it create an empty list and open the Set List screen, with Save naming it?
-
-- **Remove Song:** does it act on the selected song only in sort mode, or also in normal mode? Should it ask for confirmation?
-- **Folder layout:** `/songs/` and `/setlists/` folders, or everything in the root? Where does the config file live (e.g. `/config.json`)?
-- **Font sizes:** which lyric sizes to compile in for the config to choose from?
-- **Set list management:** where are set lists created, renamed and deleted? The Picker screen is the obvious place.
+- **Renaming set lists** on the device (Save a copy + delete works for now).
 - **Naming:** "Sort" may suggest A→Z sorting; consider "Reorder" for the button label.

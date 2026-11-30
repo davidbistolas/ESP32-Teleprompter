@@ -8,7 +8,11 @@
 
 #include "esp_log.h"
 #include "esp_lv_adapter.h"
+#include "app_events.h"
+#include "board_io.h"
+#include "storage.h"
 #include "ui.h"
+#include "ui_glue.h"
 #include "waveshare_rgb_lcd_port.h"
 
 static const char *TAG = "teleprompter";
@@ -27,6 +31,8 @@ void app_main(void)
         &panel_handle,
         &touch_handle));
     ESP_ERROR_CHECK(waveshare_rgb_lcd_backlight_on());
+    // Take over the CH422G from the LCD port: SD card selected, USB (not CAN) on GPIO19/20.
+    ESP_ERROR_CHECK(board_io_init());
 
     esp_lv_adapter_config_t adapter_config = ESP_LV_ADAPTER_DEFAULT_CONFIG();
     adapter_config.task_stack_size = 12 * 1024;
@@ -55,6 +61,14 @@ void app_main(void)
     ESP_LOGI(TAG, "Starting Teleprompter UI");
     if (esp_lv_adapter_lock(-1) == ESP_OK) {
         ui_init();
+        ui_glue_init();
+        app_events_init(ui_glue_handle_event);
         esp_lv_adapter_unlock();
+    }
+
+    // After app_events_init(), so the first "card ready" or "no card" event isn't lost.
+    // A missing card is reported on screen; the rest of the UI still runs.
+    if (storage_init() != ESP_OK) {
+        ESP_LOGW(TAG, "Continuing without the SD card");
     }
 }

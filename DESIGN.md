@@ -118,7 +118,11 @@ Not fixable on the device: data Windows hadn't written yet when the cable was pu
 - **Status:** a small Bluetooth symbol in the top-right corner of every screen, grey while searching and green when connected, plus a pop-up message on connect and disconnect.
 - **Partition table:** the firmware outgrew the 1.5 MB "single app large" app partition (fonts plus Bluetooth), so `partitions.csv` gives the app 4 MB. NVS and phy_init stay at the same offsets.
 
-**To verify with the real pedal:** whether it needs pairing, that its name matches "Pocket Control BLE" exactly, and that reconnection after power-cycling the pedal works.
+**Verified with the real pedal (2026-11-30):**
+- **Pairing:** none needed; it connects about 2.3 s after boot.
+- **Name:** "Pocket Control BLE" matches.
+- **Reconnecting:** after the pedal is power-cycled, the link times out (reason 0x208), and it is found and reconnected about 4.4 s later with no reboot.
+- **Values:** the Pocket Control sends a fixed CC value of **0** on each press (one message per press, nothing on release). So every CC value now counts as a press. `midi.ignore_cc_value_0` is for pedals that send 127 on press and 0 on release.
 
 ### 2026-11-30: Config file and drive name
 

@@ -29,6 +29,7 @@ static const ble_uuid128_t MIDI_CHR_UUID = BLE_UUID128_INIT(
 static portMUX_TYPE s_cfg_lock = portMUX_INITIALIZER_UNLOCKED;
 static char s_device_name[sizeof(((app_config_t *)0)->midi.device_name)];
 static uint8_t s_channel;
+static bool s_ignore_cc_zero;
 static midi_binding_t s_actions[APP_ACTION_COUNT];
 
 /* Connection, used only in the NimBLE host task. */
@@ -57,12 +58,17 @@ static void handle_message(uint8_t status, uint8_t d1, uint8_t d2)
 {
     uint8_t kind = status & 0xF0;
     uint8_t channel = (status & 0x0F) + 1;
+    taskENTER_CRITICAL(&s_cfg_lock);
+    bool ignore_cc_zero = s_ignore_cc_zero;
+    taskEXIT_CRITICAL(&s_cfg_lock);
     midi_msg_type_t type;
     switch (kind) {
     case 0xB0:
         ESP_LOGI(TAG, "ch %u CC %u value %u", channel, d1, d2);
-        if (d2 == 0) {
-            return;   // a release, if the switch sends one
+        // Any value counts as a press: some pedals (the Pocket Control) send a fixed
+        // value, even 0. For pedals that also send 0 on release, the config can skip 0.
+        if (d2 == 0 && ignore_cc_zero) {
+            return;
         }
         type = MIDI_MSG_CC;
         break;
@@ -445,6 +451,7 @@ void midi_ble_set_config(const app_config_t *config)
     taskENTER_CRITICAL(&s_cfg_lock);
     memcpy(s_device_name, config->midi.device_name, sizeof(s_device_name));
     s_channel = config->midi.channel;
+    s_ignore_cc_zero = config->midi.ignore_cc_value_0;
     memcpy(s_actions, config->midi.actions, sizeof(s_actions));
     taskEXIT_CRITICAL(&s_cfg_lock);
 }

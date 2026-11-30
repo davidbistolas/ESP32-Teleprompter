@@ -185,6 +185,12 @@ static void apply_json(const cJSON *root)
         int channel = s_config.midi.channel;
         read_int(midi, "channel", 0, 16, &channel);
         s_config.midi.channel = (uint8_t)channel;
+        const cJSON *ignore = cJSON_GetObjectItemCaseSensitive(midi, "ignore_cc_value_0");
+        if (cJSON_IsBool(ignore)) {
+            s_config.midi.ignore_cc_value_0 = cJSON_IsTrue(ignore);
+        } else if (ignore) {
+            problem("\"%s\" should be true or false", "ignore_cc_value_0");
+        }
         for (int a = 0; a < APP_ACTION_COUNT; a++) {
             read_binding(midi, (app_action_t)a);
         }
@@ -216,6 +222,7 @@ static esp_err_t write_defaults(void)
     cJSON *midi = cJSON_AddObjectToObject(root, "midi");
     cJSON_AddStringToObject(midi, "device_name", c->midi.device_name);
     cJSON_AddNumberToObject(midi, "channel", c->midi.channel);
+    cJSON_AddBoolToObject(midi, "ignore_cc_value_0", c->midi.ignore_cc_value_0);
     for (int a = 0; a < APP_ACTION_COUNT; a++) {
         cJSON *b = cJSON_AddObjectToObject(midi, ACTION_NAMES[a]);
         cJSON_AddStringToObject(b, "type", MSG_TYPE_NAMES[c->midi.actions[a].type]);

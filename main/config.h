@@ -25,7 +25,7 @@ typedef enum {
 } app_action_t;
 
 typedef enum {
-    MIDI_MSG_CC,                // Control Change; value 0 is ignored (a release)
+    MIDI_MSG_CC,                // Control Change, any value (unless ignore_cc_value_0)
     MIDI_MSG_PROGRAM,           // Program Change
     MIDI_MSG_NOTE,              // Note On; velocity 0 and Note Off are ignored
 } midi_msg_type_t;
@@ -46,6 +46,7 @@ typedef struct {
     struct {
         char device_name[32];   // the controller's Bluetooth name; "" = any BLE MIDI device
         uint8_t channel;        // 1-16, or 0 for any channel
+        bool ignore_cc_value_0; // for pedals that send value 0 on release (default: every CC counts)
         midi_binding_t actions[APP_ACTION_COUNT];
     } midi;
 } app_config_t;

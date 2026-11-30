@@ -73,6 +73,7 @@ Supported: `{title}`, `{artist}`, `{start_of_chorus}`/`{soc}` and `{end_of_choru
 	"midi": {
 		"device_name": "Pocket Control BLE",
 		"channel": 1,
+		"ignore_cc_value_0": false,
 		"previous_song": { "type": "cc", "number": 20 },
 		"next_song": { "type": "cc", "number": 21 },
 		"scroll_up": { "type": "cc", "number": 22 },
@@ -85,6 +86,7 @@ Supported: `{title}`, `{artist}`, `{start_of_chorus}`/`{soc}` and `{end_of_choru
 - `scroll_step_percent`: how far one scroll moves, as a percentage of the visible lyrics (10–100).
 - `device_name`: the controller's Bluetooth name. Leave it empty (`""`) to use the first Bluetooth MIDI device found.
 - `channel`: 1–16, or 0 for any channel.
+- `ignore_cc_value_0`: by default every CC message counts as a press, whatever its value (the Pocket Control sends value 0 for each press). Set this to `true` if your pedal sends 127 when pressed and 0 when released, otherwise each press would act twice. A Note On with velocity 0 is always ignored.
 - `type`: `"cc"`, `"program"` or `"note"`; `number`: 0–127.
 
 Any setting can be left out. A mistake in the file shows a warning on screen, and the affected setting keeps its default.

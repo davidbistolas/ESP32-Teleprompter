@@ -107,8 +107,16 @@ static void on_screen(lv_event_t *e)
     }
 }
 
+static void on_config(lv_event_t *e)
+{
+    (void)e;
+    set_remove_mode(false);
+    ui_settings_open();
+}
+
 void ui_picker_init(void)
 {
+    lv_obj_add_event_cb(ui_Config, on_config, LV_EVENT_CLICKED, NULL);
     ui_list_panel_init(ui_Set_List_Picker_Panel);
     lv_obj_add_event_cb(ui_Add_Set_List, on_add, LV_EVENT_CLICKED, NULL);
     lv_obj_add_event_cb(ui_Remove_Set_List, on_remove, LV_EVENT_CLICKED, NULL);

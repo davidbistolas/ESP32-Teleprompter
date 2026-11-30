@@ -91,6 +91,8 @@ Supported: `{title}`, `{artist}`, `{start_of_chorus}`/`{soc}` and `{end_of_choru
 
 Any setting can be left out. A mistake in the file shows a warning on screen, and the affected setting keeps its default.
 
+Most of these can also be changed on the device: tap the **cog** on the set list screen. On the Settings screen, **Learn** sets a pedal switch by pressing it. Settings are saved to `config.json` when you leave the screen. Anything else you've put in the file is kept.
+
 **Set lists** are `.set` or `.txt` files in `sets/`, one entry per line, in performance order. LivePrompter's `.txt` set lists work as they are. The set list's name is its filename without the extension. Set lists made on the device are `.set`.
 
 - **A song** can be given by its filename in `lyrics/` (`.txt` can be left off) or by its `{title:}`. Matching ignores case, spaces and punctuation, so `Doesn't Really Matter` finds `Doesn t Really Matter.txt`. A song that isn't on the card stays in the list, marked "missing". The serial log lists lines that match no song.

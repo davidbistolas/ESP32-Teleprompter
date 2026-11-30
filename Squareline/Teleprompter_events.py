@@ -70,3 +70,7 @@ def tp_scroll_up_via_swipe(event_struct):
 def tp_toggle_sort_mode(event_struct):
     return
 
+
+def Update_Lyric_Font_Size(event_struct):
+    return
+

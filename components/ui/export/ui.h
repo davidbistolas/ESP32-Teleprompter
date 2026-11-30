@@ -22,6 +22,7 @@ extern "C" {
 #include "screens/ui_Set_List.h"
 #include "screens/ui_Song_Lyrics.h"
 #include "screens/ui_File_Manager.h"
+#include "screens/ui_Configuration.h"
 
 ///////////////////// VARIABLES ////////////////////
 
@@ -35,6 +36,8 @@ LV_IMG_DECLARE(ui_img_add_up_png);    // assets/add-up.png
 LV_IMG_DECLARE(ui_img_add_down_png);    // assets/add-down.png
 LV_IMG_DECLARE(ui_img_delete_up_png);    // assets/delete-up.png
 LV_IMG_DECLARE(ui_img_delete_down_png);    // assets/delete-down.png
+LV_IMG_DECLARE(ui_img_gear_up_png);    // assets/gear-up.png
+LV_IMG_DECLARE(ui_img_gear_down_png);    // assets/gear-down.png
 LV_IMG_DECLARE(ui_img_return_up_png);    // assets/return-up.png
 LV_IMG_DECLARE(ui_img_return_down_png);    // assets/return-down.png
 LV_IMG_DECLARE(ui_img_save_up_png);    // assets/save-up.png

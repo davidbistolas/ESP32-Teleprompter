@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <unistd.h>
 
 #include "cJSON.h"
 #include "esp_log.h"
@@ -201,51 +202,148 @@ static void apply_json(const cJSON *root)
 
 /* ---------- writing the default file ---------- */
 
-static void add_color(cJSON *obj, const char *key, uint32_t rgb)
+/* Put item at key in obj, replacing what was there (keeps the key's place). */
+static void set_item(cJSON *obj, const char *key, cJSON *item)
+{
+    if (cJSON_GetObjectItemCaseSensitive(obj, key)) {
+        cJSON_ReplaceItemInObjectCaseSensitive(obj, key, item);
+    } else {
+        cJSON_AddItemToObject(obj, key, item);
+    }
+}
+
+static void set_color(cJSON *obj, const char *key, uint32_t rgb)
 {
     char s[8];
     snprintf(s, sizeof(s), "#%06lX", (unsigned long)(rgb & 0xFFFFFF));
-    cJSON_AddStringToObject(obj, key, s);
+    set_item(obj, key, cJSON_CreateString(s));
+}
+
+/* The object at key in obj, made (or replaced) if it isn't one. */
+static cJSON *section(cJSON *obj, const char *key)
+{
+    cJSON *s = cJSON_GetObjectItemCaseSensitive(obj, key);
+    if (!cJSON_IsObject(s)) {
+        s = cJSON_CreateObject();
+        set_item(obj, key, s);
+    }
+    return s;
+}
+
+/* Write every setting of c into root, leaving any other keys alone. */
+static void store_settings(cJSON *root, const app_config_t *c)
+{
+    cJSON *lyrics = section(root, "lyrics");
+    set_item(lyrics, "font_size", cJSON_CreateNumber(c->lyrics.font_size));
+    set_color(lyrics, "text_color", c->lyrics.text_color);
+    set_color(lyrics, "chorus_color", c->lyrics.chorus_color);
+    set_color(lyrics, "comment_color", c->lyrics.comment_color);
+    set_item(lyrics, "scroll_step_percent", cJSON_CreateNumber(c->lyrics.scroll_step_percent));
+
+    cJSON *midi = section(root, "midi");
+    set_item(midi, "device_name", cJSON_CreateString(c->midi.device_name));
+    set_item(midi, "channel", cJSON_CreateNumber(c->midi.channel));
+    set_item(midi, "ignore_cc_value_0", cJSON_CreateBool(c->midi.ignore_cc_value_0));
+    for (int a = 0; a < APP_ACTION_COUNT; a++) {
+        cJSON *b = cJSON_CreateObject();
+        cJSON_AddStringToObject(b, "type", MSG_TYPE_NAMES[c->midi.actions[a].type]);
+        cJSON_AddNumberToObject(b, "number", c->midi.actions[a].number);
+        set_item(midi, ACTION_NAMES[a], b);
+    }
+}
+
+/* Write root to CONFIG_PATH: to a temporary file first, then swap it in. */
+static esp_err_t write_json(const cJSON *root)
+{
+    char *text = cJSON_Print(root);
+    if (text == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    const char *tmp = CONFIG_PATH ".tmp";
+    esp_err_t err = ESP_FAIL;
+    FILE *f = fopen(tmp, "w");
+    if (f) {
+        bool ok = fputs(text, f) >= 0 && fputs("\n", f) >= 0;
+        ok = (fflush(f) == 0) && ok;
+        ok = (fsync(fileno(f)) == 0) && ok;
+        ok = (fclose(f) == 0) && ok;
+        if (ok) {
+            unlink(CONFIG_PATH);   // FAT can't rename over a file
+            ok = rename(tmp, CONFIG_PATH) == 0;
+        } else {
+            unlink(tmp);
+        }
+        err = ok ? ESP_OK : ESP_FAIL;
+    }
+    free(text);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Can't write %s", CONFIG_PATH);
+    }
+    return err;
 }
 
 static esp_err_t write_defaults(void)
 {
-    const app_config_t *c = &DEFAULTS;
     cJSON *root = cJSON_CreateObject();
-    cJSON *lyrics = cJSON_AddObjectToObject(root, "lyrics");
-    cJSON_AddNumberToObject(lyrics, "font_size", c->lyrics.font_size);
-    add_color(lyrics, "text_color", c->lyrics.text_color);
-    add_color(lyrics, "chorus_color", c->lyrics.chorus_color);
-    add_color(lyrics, "comment_color", c->lyrics.comment_color);
-    cJSON_AddNumberToObject(lyrics, "scroll_step_percent", c->lyrics.scroll_step_percent);
-
-    cJSON *midi = cJSON_AddObjectToObject(root, "midi");
-    cJSON_AddStringToObject(midi, "device_name", c->midi.device_name);
-    cJSON_AddNumberToObject(midi, "channel", c->midi.channel);
-    cJSON_AddBoolToObject(midi, "ignore_cc_value_0", c->midi.ignore_cc_value_0);
-    for (int a = 0; a < APP_ACTION_COUNT; a++) {
-        cJSON *b = cJSON_AddObjectToObject(midi, ACTION_NAMES[a]);
-        cJSON_AddStringToObject(b, "type", MSG_TYPE_NAMES[c->midi.actions[a].type]);
-        cJSON_AddNumberToObject(b, "number", c->midi.actions[a].number);
-    }
-
-    char *text = cJSON_Print(root);
-    cJSON_Delete(root);
-    if (text == NULL) {
+    if (root == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    esp_err_t err = ESP_FAIL;
-    FILE *f = fopen(CONFIG_PATH, "w");
-    if (f) {
-        bool ok = fputs(text, f) >= 0 && fputs("\n", f) >= 0;
-        ok = (fclose(f) == 0) && ok;
-        err = ok ? ESP_OK : ESP_FAIL;
-    }
-    free(text);
+    store_settings(root, &DEFAULTS);
+    esp_err_t err = write_json(root);
+    cJSON_Delete(root);
     if (err == ESP_OK) {
         ESP_LOGI(TAG, "Wrote a default %s", CONFIG_PATH);
-    } else {
-        ESP_LOGE(TAG, "Can't write %s", CONFIG_PATH);
+    }
+    return err;
+}
+
+/* The file's JSON object, or NULL if it's missing or not valid. */
+static cJSON *read_json(void)
+{
+    FILE *f = fopen(CONFIG_PATH, "rb");
+    if (f == NULL) {
+        return NULL;
+    }
+    char *text = malloc(CONFIG_FILE_MAX + 1);
+    size_t n = text ? fread(text, 1, CONFIG_FILE_MAX + 1, f) : 0;
+    fclose(f);
+    cJSON *root = NULL;
+    if (text && n <= CONFIG_FILE_MAX) {
+        text[n] = '\0';
+        const char *start = (n >= 3 && memcmp(text, "\xEF\xBB\xBF", 3) == 0) ? text + 3 : text;
+        root = cJSON_Parse(start);
+        if (!cJSON_IsObject(root)) {
+            cJSON_Delete(root);
+            root = NULL;
+        }
+    }
+    free(text);
+    return root;
+}
+
+void config_set(const app_config_t *config)
+{
+    s_config = *config;
+}
+
+esp_err_t config_save(void)
+{
+    if (!storage_is_available()) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    // Keep whatever else is in the file; a file that can't be read is replaced.
+    cJSON *root = read_json();
+    if (root == NULL) {
+        root = cJSON_CreateObject();
+        if (root == NULL) {
+            return ESP_ERR_NO_MEM;
+        }
+    }
+    store_settings(root, &s_config);
+    esp_err_t err = write_json(root);
+    cJSON_Delete(root);
+    if (err == ESP_OK) {
+        ESP_LOGI(TAG, "Saved %s", CONFIG_PATH);
     }
     return err;
 }

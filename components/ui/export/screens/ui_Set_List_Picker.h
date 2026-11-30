@@ -22,6 +22,8 @@ extern lv_obj_t * ui_Add_Set_List;
 extern void ui_event_Remove_Set_List(lv_event_t * e);
 extern lv_obj_t * ui_Remove_Set_List;
 extern lv_obj_t * ui_Set_List_Picker_Blank_Panel;
+extern void ui_event_Config(lv_event_t * e);
+extern lv_obj_t * ui_Config;
 // CUSTOM VARIABLES
 extern lv_obj_t * uic_Set_List_Picker;
 extern lv_obj_t * uic_Set_List_Picker_Container;
@@ -30,6 +32,7 @@ extern lv_obj_t * uic_Set_List_Picker_Control_Container;
 extern lv_obj_t * uic_Add_Set_List;
 extern lv_obj_t * uic_Remove_Set_List;
 extern lv_obj_t * uic_Set_List_Picker_Blank_Panel;
+extern lv_obj_t * uic_Config;
 
 #ifdef __cplusplus
 } /*extern "C"*/

@@ -13,6 +13,7 @@ typedef enum {
     APP_EVT_STORAGE_ERROR,      // no card, unreadable card, or a mount failure
     APP_EVT_ACTION,             // arg: app_action_t (from the MIDI foot controller)
     APP_EVT_MIDI_STATE,         // arg: midi_ble_state_t
+    APP_EVT_MIDI_MESSAGE,       // arg: MIDI_MSG_PACK(); every CC, Program and Note On received (for "learn")
 } app_event_type_t;
 
 typedef struct {

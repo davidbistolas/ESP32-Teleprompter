@@ -21,6 +21,12 @@ typedef enum {
     MIDI_BLE_CONNECTED,         // receiving MIDI
 } midi_ble_state_t;
 
+/* APP_EVT_MIDI_MESSAGE's arg: message type (midi_msg_type_t), channel 1-16, number 0-127. */
+#define MIDI_MSG_PACK(type, channel, number) (((int)(type) << 16) | ((int)(channel) << 8) | (int)(number))
+#define MIDI_MSG_TYPE(packed)    ((midi_msg_type_t)(((packed) >> 16) & 0xFF))
+#define MIDI_MSG_CHANNEL(packed) ((uint8_t)(((packed) >> 8) & 0xFF))
+#define MIDI_MSG_NUMBER(packed)  ((uint8_t)((packed) & 0xFF))
+
 /* Requires nvs_flash_init() (pairing keys are kept in NVS). Call once. */
 esp_err_t midi_ble_init(void);
 

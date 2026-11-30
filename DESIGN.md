@@ -85,6 +85,22 @@ Items 0–2 come first because they shape the code design: storage locking, cros
 
 ## Decision log
 
+### 2026-11-30: Configuration (Settings) screen
+
+**Decision:**
+- **Opening it:** the cog on the Set List Picker opens `ui_Configuration`, which is empty in SquareLine; `ui_settings.c` builds its contents at runtime. Back, or a swipe right, returns to the Picker.
+- **Lyrics settings:**
+  - text size (28/34/38/48)
+  - scroll step (10–100 %)
+  - text, chorus and comment colours, picked from a 10-colour palette. A colour typed into `config.json` that isn't in the palette shows as an extra swatch, so it isn't lost.
+  - a preview of the lyrics in the chosen size and colours
+- **Foot controller settings:**
+  - status, and the Bluetooth name (edited on the on-screen keyboard; empty means any MIDI device)
+  - MIDI channel (Any/1–16), and "ignore CC value 0"
+  - one row per action with **Learn**: tap it, press a pedal switch, and that message (CC, Program or Note) is used. If the pedal is on another channel than the one set, the channel follows it. Using the same switch for two actions is allowed, with a warning.
+- **Applying and saving:** changes apply at once and are saved when the screen is left. `config_save()` updates the known keys inside the existing `config.json` (other keys are kept, formatting isn't), writing a temp file and renaming it. If the card is with the computer, the settings apply until a restart, and a message says so.
+- **Bluetooth name change:** changing the name drops the current connection, so the scan finds the new pedal.
+
 ### 2026-11-30: LivePrompter set lists and section headers
 
 **Decision:**

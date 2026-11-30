@@ -15,6 +15,7 @@ idf_component_register(
         "ui_lyrics.c"
         "ui_picker.c"
         "ui_set_list.c"
+        "ui_settings.c"
         "ui_widgets.c"
     INCLUDE_DIRS "."
     REQUIRES

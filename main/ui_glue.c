@@ -124,6 +124,7 @@ static void reload_from_card(void)
     ui_set_list_refresh();
     ui_file_manager_rebuild();
     ui_lyrics_refresh();
+    ui_settings_refresh();
 
     if (config_bad) {
         char text[sizeof(problem) + 64];
@@ -132,7 +133,7 @@ static void reload_from_card(void)
     }
 
     lv_obj_t *scr = lv_scr_act();
-    if (setlist_current_name() == NULL && scr != ui_Set_List_Picker) {
+    if (setlist_current_name() == NULL && scr != ui_Set_List_Picker && scr != ui_Configuration) {
         if (set_gone) {
             ui_toast("The set list is no longer on the card");
         }
@@ -151,6 +152,7 @@ void ui_glue_init(void)
     ui_set_list_init();
     ui_file_manager_init();
     ui_lyrics_init();
+    ui_settings_init();
     // Created last so they sit above anything else on the top layer.
     s_usb_overlay = create_usb_overlay();
     s_storage_banner = create_storage_banner();
@@ -195,6 +197,12 @@ void ui_glue_handle_event(const app_event_t *event)
         break;
     case APP_EVT_MIDI_STATE:
         show_midi_state((midi_ble_state_t)event->arg);
+        ui_settings_midi_state();
+        break;
+    case APP_EVT_MIDI_MESSAGE:
+        if (lv_scr_act() == ui_Configuration) {
+            ui_settings_midi_message(event->arg);
+        }
         break;
     case APP_EVT_STORAGE_ERROR:
         boot_guard_load_done();   // the load failed, but didn't crash

@@ -37,6 +37,7 @@ void ui_init(void)
     ui_Set_List_screen_init();
     ui_Song_Lyrics_screen_init();
     ui_File_Manager_screen_init();
+    ui_Configuration_screen_init();
     ui____initial_actions0 = lv_obj_create(NULL);
     lv_disp_load_scr(ui_Set_List_Picker);
 }
@@ -47,4 +48,5 @@ void ui_destroy(void)
     ui_Set_List_screen_destroy();
     ui_Song_Lyrics_screen_destroy();
     ui_File_Manager_screen_destroy();
+    ui_Configuration_screen_destroy();
 }

@@ -64,5 +64,15 @@ const app_config_t *config_get(void);
  */
 esp_err_t config_load(char *problem, size_t problem_size);
 
+/* Replace the current settings (e.g. from the Settings screen). Doesn't save them. */
+void config_set(const app_config_t *config);
+
+/*
+ * Save the current settings to CONFIG_PATH. Other keys already in the file are
+ * kept (its formatting isn't); a file that isn't valid JSON is replaced.
+ * ESP_ERR_INVALID_STATE while the computer has the card.
+ */
+esp_err_t config_save(void);
+
 /* "previous_song" etc., as used in the file. */
 const char *config_action_name(app_action_t action);

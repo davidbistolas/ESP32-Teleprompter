@@ -86,6 +86,7 @@ static void handle_message(uint8_t status, uint8_t d1, uint8_t d2)
     default:
         return;
     }
+    app_events_post_arg(APP_EVT_MIDI_MESSAGE, MIDI_MSG_PACK(type, channel, d1));   // for "learn"
 
     uint8_t want_channel;
     midi_binding_t actions[APP_ACTION_COUNT];
@@ -449,11 +450,18 @@ esp_err_t midi_ble_init(void)
 void midi_ble_set_config(const app_config_t *config)
 {
     taskENTER_CRITICAL(&s_cfg_lock);
+    bool name_changed = strcmp(s_device_name, config->midi.device_name) != 0;
     memcpy(s_device_name, config->midi.device_name, sizeof(s_device_name));
     s_channel = config->midi.channel;
     s_ignore_cc_zero = config->midi.ignore_cc_value_0;
     memcpy(s_actions, config->midi.actions, sizeof(s_actions));
     taskEXIT_CRITICAL(&s_cfg_lock);
+    // Connected to a controller with another name: drop it, so the scan finds the new one.
+    uint16_t conn = s_conn;
+    if (name_changed && conn != BLE_HS_CONN_HANDLE_NONE) {
+        ESP_LOGI(TAG, "Controller name changed; reconnecting");
+        ble_gap_terminate(conn, BLE_ERR_REM_USER_CONN_TERM);
+    }
 }
 
 midi_ble_state_t midi_ble_get_state(void)

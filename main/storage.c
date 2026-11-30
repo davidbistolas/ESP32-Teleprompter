@@ -10,6 +10,8 @@
 #include "driver/spi_common.h"
 #include "esp_check.h"
 #include "esp_log.h"
+#include "esp_lv_adapter.h"
+#include "esp_timer.h"
 #include "sdmmc_cmd.h"
 #include "tinyusb.h"
 #include "tinyusb_default_config.h"
@@ -29,14 +31,22 @@ static sdmmc_card_t s_card;
 static tinyusb_msc_storage_handle_t s_msc;
 static atomic_bool s_available;
 
+/* The card was the computer's when the bus was suspended, so it was taken back for the app. */
+static bool s_taken_on_suspend;
+static esp_timer_handle_t s_reconnect_timer;
+
 static void msc_event_cb(tinyusb_msc_storage_handle_t handle, tinyusb_msc_event_t *event, void *arg)
 {
     (void)handle;
     (void)arg;
     switch (event->id) {
     case TINYUSB_MSC_EVENT_MOUNT_START:
-        // About to change owner: stop app access before the filesystem goes away.
+        // About to change owner. The app touches the card only from the LVGL task with
+        // the LVGL lock held (see storage.h), so taking the lock waits for any read or
+        // write in progress to finish: the filesystem never goes away under an open file.
+        esp_lv_adapter_lock(-1);
         atomic_store(&s_available, false);
+        esp_lv_adapter_unlock();
         break;
     case TINYUSB_MSC_EVENT_MOUNT_COMPLETE:
         if (event->mount_point == TINYUSB_MSC_STORAGE_MOUNT_APP) {
@@ -63,10 +73,22 @@ static void msc_event_cb(tinyusb_msc_storage_handle_t handle, tinyusb_msc_event_
     }
 }
 
+static void reconnect_cb(void *arg)
+{
+    (void)arg;
+    ESP_LOGI(TAG, "USB: reconnecting");
+    tud_connect();
+}
+
 /*
  * Without VBUS sensing (this board has none), unplugging the cable while the board is
  * powered from the other USB port is seen only as a bus suspend. Treat suspend as
- * "computer gone" so the card comes back to the app, and give it back on resume.
+ * "computer gone" so the card comes back to the app.
+ *
+ * On resume (the computer woke up), don't just hand the card back: the app may have
+ * changed it meanwhile, and the computer would carry on from its cached copy of the
+ * folders and FAT, writing over those changes. Drop off the bus and reconnect instead,
+ * so the computer sees the drive removed and inserted, and reads it afresh.
  */
 static void usb_event_cb(tinyusb_event_t *event, void *arg)
 {
@@ -74,20 +96,26 @@ static void usb_event_cb(tinyusb_event_t *event, void *arg)
     switch (event->id) {
     case TINYUSB_EVENT_ATTACHED:
         ESP_LOGI(TAG, "USB: connected to a computer");
+        s_taken_on_suspend = false;
         break;
     case TINYUSB_EVENT_DETACHED:
         ESP_LOGI(TAG, "USB: disconnected");
         break;
     case TINYUSB_EVENT_SUSPENDED:
         ESP_LOGI(TAG, "USB: suspended (unplugged or computer asleep)");
-        if (s_msc) {
+        tinyusb_msc_mount_point_t owner = TINYUSB_MSC_STORAGE_MOUNT_APP;
+        if (s_msc && tinyusb_msc_get_storage_mount_point(s_msc, &owner) == ESP_OK
+            && owner == TINYUSB_MSC_STORAGE_MOUNT_USB) {
+            s_taken_on_suspend = true;
             tinyusb_msc_set_storage_mount_point(s_msc, TINYUSB_MSC_STORAGE_MOUNT_APP);
         }
         break;
     case TINYUSB_EVENT_RESUMED:
         ESP_LOGI(TAG, "USB: resumed");
-        if (s_msc) {
-            tinyusb_msc_set_storage_mount_point(s_msc, TINYUSB_MSC_STORAGE_MOUNT_USB);
+        if (s_taken_on_suspend) {
+            s_taken_on_suspend = false;
+            tud_disconnect();
+            esp_timer_start_once(s_reconnect_timer, 1000 * 1000);   // long enough for the host to notice
         }
         break;
     default:
@@ -127,7 +155,7 @@ static esp_err_t sd_card_init(void)
     return ESP_OK;
 }
 
-esp_err_t storage_init(void)
+esp_err_t storage_init(bool mount_for_app)
 {
     if (sd_card_init() != ESP_OK) {
         app_events_post(APP_EVT_STORAGE_ERROR);
@@ -149,9 +177,12 @@ esp_err_t storage_init(void)
             },
             .do_not_format = true,   // never wipe a card the app can't read
         },
-        .mount_point = TINYUSB_MSC_STORAGE_MOUNT_APP,
+        .mount_point = mount_for_app ? TINYUSB_MSC_STORAGE_MOUNT_APP : TINYUSB_MSC_STORAGE_MOUNT_USB,
     };
     ESP_RETURN_ON_ERROR(tinyusb_msc_new_storage_sdmmc(&msc_cfg, &s_msc), TAG, "MSC storage create failed");
+
+    const esp_timer_create_args_t timer_args = { .callback = reconnect_cb, .name = "usb_reconnect" };
+    ESP_RETURN_ON_ERROR(esp_timer_create(&timer_args, &s_reconnect_timer), TAG, "timer create failed");
 
     const tinyusb_config_t usb_cfg = TINYUSB_DEFAULT_CONFIG(usb_event_cb);
     ESP_RETURN_ON_ERROR(tinyusb_driver_install(&usb_cfg), TAG, "TinyUSB install failed");

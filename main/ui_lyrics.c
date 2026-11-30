@@ -1,8 +1,17 @@
-/* Song_Lyrics screen: one song of the open set list, with Last/Next stepping through the set. */
+/*
+ * Song_Lyrics screen: one stop of the open set list at a time, with Last/Next
+ * (buttons or pedal) stepping between stops. A stop is either
+ *   - a song whose file is in /lyrics, or
+ *   - a cue page: a run of consecutive header lines ("--get your guitar--"),
+ *     all shown together on one page.
+ * Songs whose file is missing are passed over (the Set List already marks them);
+ * headers separated only by missing songs still make one cue page.
+ */
 
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "config.h"
 #include "esp_log.h"
@@ -16,29 +25,127 @@
 
 static const char *TAG = "ui_lyrics";
 
-static size_t s_current;   // index in the open set list
+#define NO_STOP SIZE_MAX
 
-static const char *song_title(size_t set_index)
+static size_t s_current;   // index in the open set list of the stop shown
+
+static bool is_playable(size_t index)
 {
-    const char *file = setlist_song(set_index);
-    const song_entry_t *song = file ? song_library_find(file) : NULL;
-    return song ? song->info.title : file;
+    return index < setlist_count() && !setlist_is_header(index)
+           && song_library_find(setlist_song(index)) != NULL;
 }
 
-void ui_lyrics_show(size_t index)
+static bool is_missing(size_t index)
 {
-    const char *file = setlist_song(index);
-    if (file == NULL) {
-        lv_label_set_text(ui_Current_Song_Title, "");
-        lv_label_set_text(ui_Lyric_Container_Text_View, "");
-        lv_label_set_text(ui_Next_Song_Title, "");
-        return;
-    }
-    s_current = index;
-    lv_label_set_text(ui_Current_Song_Title, song_title(index));
+    return index < setlist_count() && !setlist_is_header(index) && !is_playable(index);
+}
 
+/* Index of the first header of the cue page that the header at index belongs to. */
+static size_t cue_start(size_t index)
+{
+    size_t start = index;
+    for (size_t i = index; i-- > 0;) {
+        if (setlist_is_header(i)) {
+            start = i;
+        } else if (!is_missing(i)) {
+            break;
+        }
+    }
+    return start;
+}
+
+static bool is_stop(size_t index)
+{
+    return is_playable(index) || (setlist_is_header(index) && cue_start(index) == index);
+}
+
+/* The first stop from index on, going in direction step (+1/-1). */
+static size_t find_stop(size_t index, int step)
+{
+    for (size_t i = index; i < setlist_count(); i += step) {   // wraps to SIZE_MAX going below 0
+        if (is_stop(i)) {
+            return i;
+        }
+    }
+    return NO_STOP;
+}
+
+/* The end of the cue page starting at index: the first song that isn't missing, or the end. */
+static size_t cue_end(size_t index)
+{
+    size_t i = index;
+    while (i < setlist_count() && (setlist_is_header(i) || is_missing(i))) {
+        i++;
+    }
+    return i;
+}
+
+static const char *song_title(size_t index)
+{
+    const song_entry_t *song = song_library_find(setlist_song(index));
+    return song ? song->info.title : setlist_song(index);
+}
+
+/* Header text without '#', which the label's recolour would treat as a colour code. */
+static void cue_text(size_t index, char *buf, size_t size)
+{
+    setlist_header_text(index, buf, size);
+    for (char *p = buf; *p; p++) {
+        if (*p == '#') {
+            *p = ' ';
+        }
+    }
+}
+
+/* "Next" label: the next song, after the text of any cue lines before it ("set two:  Title"). */
+static void show_next_title(size_t after)
+{
+    char text[200] = "";
+    size_t len = 0;
+    size_t i = after;
+    for (; i < setlist_count() && !is_playable(i); i++) {
+        if (setlist_is_header(i)) {
+            char header[100];
+            setlist_header_text(i, header, sizeof(header));
+            len += snprintf(text + len, sizeof(text) - len, "%s:  ", header);
+            len = len < sizeof(text) ? len : sizeof(text) - 1;
+        }
+    }
+    if (i < setlist_count()) {
+        snprintf(text + len, sizeof(text) - len, "%s", song_title(i));
+    } else if (len > 2) {
+        text[len - 3] = '\0';   // cue lines at the very end: drop the last ":  "
+    } else {
+        snprintf(text, sizeof(text), "(end of set)");
+    }
+    lv_label_set_text(ui_Next_Song_Title, text);
+}
+
+static void show_cue_page(size_t index)
+{
+    size_t end = cue_end(index);
+    uint32_t rgb = config_get()->lyrics.comment_color & 0xFFFFFF;
+    char text[600] = "";
+    size_t len = 0;
+    for (size_t i = index; i < end; i++) {
+        if (setlist_is_header(i)) {
+            char header[100];
+            cue_text(i, header, sizeof(header));
+            len += snprintf(text + len, sizeof(text) - len, "%s#%06lX %s#", len ? "\n\n" : "",
+                            (unsigned long)rgb, header);
+            len = len < sizeof(text) ? len : sizeof(text) - 1;
+        }
+    }
+    lv_label_set_text(ui_Current_Song_Title, "Cue");
+    lv_label_set_text(ui_Lyric_Container_Text_View, text);
+    show_next_title(end);
+}
+
+static void show_song(size_t index)
+{
+    lv_label_set_text(ui_Current_Song_Title, song_title(index));
     char path[300];
-    snprintf(path, sizeof(path), "%s/%s", SONG_LIBRARY_DIR, file);
+    song_library_path(song_library_find(setlist_song(index)), path, sizeof(path));
     char *text = NULL;
     const app_config_t *cfg = config_get();
     const song_colors_t colors = { .chorus = cfg->lyrics.chorus_color, .comment = cfg->lyrics.comment_color };
@@ -46,14 +153,31 @@ void ui_lyrics_show(size_t index)
         lv_label_set_text(ui_Lyric_Container_Text_View, text);   // LVGL copies it
         free(text);
     } else {
-        // Recolour is on, so "#" in the filename has to be doubled; filenames rarely have one.
-        lv_label_set_text_fmt(ui_Lyric_Container_Text_View, "Song file not found:\n%s", file);
+        // The file was there when the card was indexed: the card is with the computer, or failed.
+        lv_label_set_text(ui_Lyric_Container_Text_View, "Can't read the song file.");
+    }
+    show_next_title(index + 1);
+}
+
+void ui_lyrics_show(size_t index)
+{
+    // A header opens its whole cue page; a missing song, the next stop.
+    index = setlist_is_header(index) ? cue_start(index) : find_stop(index, 1);
+    if (index >= setlist_count()) {
+        lv_label_set_text(ui_Current_Song_Title, "");
+        lv_label_set_text(ui_Lyric_Container_Text_View, "");
+        lv_label_set_text(ui_Next_Song_Title, "");
+        return;
+    }
+    s_current = index;
+    if (setlist_is_header(index)) {
+        show_cue_page(index);
+    } else {
+        show_song(index);
     }
     lv_obj_scroll_to_y(ui_Lyric_Container_Panel, 0, LV_ANIM_OFF);
-
-    const char *next = song_title(index + 1);
-    lv_label_set_text(ui_Next_Song_Title, next ? next : "(end of set)");
-    ESP_LOGI(TAG, "Showing %u/%u: %s", (unsigned)index + 1, (unsigned)setlist_count(), song_title(index));
+    ESP_LOGI(TAG, "Showing %u/%u: %s", (unsigned)index + 1, (unsigned)setlist_count(),
+             setlist_is_header(index) ? "(cue page)" : song_title(index));
 }
 
 void ui_lyrics_apply_config(void)
@@ -74,10 +198,11 @@ void ui_lyrics_refresh(void)
 {
     size_t n = setlist_count();
     if (n == 0) {
-        ui_lyrics_show(0);   // clears it
+        ui_lyrics_show(NO_STOP);   // clears it
         return;
     }
-    ui_lyrics_show(s_current < n ? s_current : n - 1);
+    size_t at = find_stop(s_current < n ? s_current : n - 1, 1);
+    ui_lyrics_show(at != NO_STOP ? at : find_stop(n - 1, -1));   // NO_STOP clears it
 }
 
 static void scroll_lyrics(int direction)   // +1 = further into the song, -1 = back
@@ -95,12 +220,11 @@ static void on_scroll_button(lv_event_t *e)
     }
 }
 
-static void step_song(int step)   // -1 = previous, +1 = next
+static void step_song(int step)   // -1 = previous stop, +1 = next
 {
-    if (step < 0 && s_current > 0) {
-        ui_lyrics_show(s_current - 1);
-    } else if (step > 0 && s_current + 1 < setlist_count()) {
-        ui_lyrics_show(s_current + 1);
+    size_t to = find_stop(s_current + step, step);
+    if (to != NO_STOP) {
+        ui_lyrics_show(to);
     }
 }
 

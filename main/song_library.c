@@ -1,5 +1,6 @@
 #include "song_library.h"
 
+#include <ctype.h>
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,6 +13,9 @@
 
 static const char *TAG = "song_library";
 
+/* A damaged card can have a folder that loops back on itself: don't read forever. */
+#define SONG_LIBRARY_MAX 2000
+
 static song_entry_t *s_songs;
 static size_t s_count;
 
@@ -19,6 +23,8 @@ static void clear(void)
 {
     for (size_t i = 0; i < s_count; i++) {
         free(s_songs[i].filename);
+        free(s_songs[i].file_key);
+        free(s_songs[i].title_key);
     }
     free(s_songs);
     s_songs = NULL;
@@ -57,6 +63,10 @@ esp_err_t song_library_rebuild(void)
     struct dirent *e;
     char path[300];
     while ((e = readdir(dir)) != NULL) {
+        if (s_count >= SONG_LIBRARY_MAX) {
+            ESP_LOGW(TAG, "More than %d songs: the rest are ignored", SONG_LIBRARY_MAX);
+            break;
+        }
         if (!is_song_file(e)) {
             continue;
         }
@@ -77,6 +87,17 @@ esp_err_t song_library_rebuild(void)
         }
         snprintf(path, sizeof(path), "%s/%s", SONG_LIBRARY_DIR, e->d_name);
         song_read_info(path, &song->info);
+        char key[sizeof(song->info.title)];
+        song_library_key(song->filename, key, sizeof(key));
+        song->file_key = strdup(key);
+        song_library_key(song->info.title, key, sizeof(key));
+        song->title_key = strdup(key);
+        if (song->file_key == NULL || song->title_key == NULL) {
+            free(song->filename);
+            free(song->file_key);
+            free(song->title_key);
+            break;
+        }
         s_count++;
     }
     closedir(dir);
@@ -101,10 +122,51 @@ const song_entry_t *song_library_get(size_t index)
     return index < s_count ? &s_songs[index] : NULL;
 }
 
-const song_entry_t *song_library_find(const char *filename)
+void song_library_key(const char *text, char *buf, size_t size)
+{
+    const char *slash = strrchr(text, '/');
+    const char *back = strrchr(text, '\\');
+    if (back > slash) {
+        slash = back;
+    }
+    if (slash) {
+        text = slash + 1;
+    }
+    size_t len = strlen(text);
+    if (len >= 4 && strcasecmp(text + len - 4, ".txt") == 0) {
+        len -= 4;
+    }
+    size_t n = 0;
+    for (size_t i = 0; i < len && n + 1 < size; i++) {
+        unsigned char c = (unsigned char)text[i];
+        if (isalnum(c)) {
+            buf[n++] = (char)tolower(c);
+        }
+    }
+    if (size > 0) {
+        buf[n] = '\0';
+    }
+}
+
+const song_entry_t *song_library_find(const char *entry)
 {
     for (size_t i = 0; i < s_count; i++) {
-        if (strcasecmp(s_songs[i].filename, filename) == 0) {
+        if (strcasecmp(s_songs[i].filename, entry) == 0) {
+            return &s_songs[i];
+        }
+    }
+    char key[sizeof(s_songs[0].info.title)];
+    song_library_key(entry, key, sizeof(key));
+    if (key[0] == '\0') {
+        return NULL;
+    }
+    for (size_t i = 0; i < s_count; i++) {
+        if (strcmp(s_songs[i].file_key, key) == 0) {
+            return &s_songs[i];
+        }
+    }
+    for (size_t i = 0; i < s_count; i++) {
+        if (strcmp(s_songs[i].title_key, key) == 0) {
             return &s_songs[i];
         }
     }

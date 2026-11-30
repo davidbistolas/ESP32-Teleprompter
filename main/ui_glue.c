@@ -2,7 +2,9 @@
 
 #include <stdio.h>
 
+#include "boot_guard.h"
 #include "config.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "lvgl.h"
 #include "midi_ble.h"
@@ -50,6 +52,13 @@ static lv_obj_t *create_usb_overlay(void)
     return overlay;
 }
 
+static void show_banner(const char *text)
+{
+    lv_label_set_text(s_storage_banner, text);
+    lv_obj_move_foreground(s_storage_banner);
+    lv_obj_clear_flag(s_storage_banner, LV_OBJ_FLAG_HIDDEN);
+}
+
 static lv_obj_t *create_storage_banner(void)
 {
     lv_obj_t *banner = lv_label_create(lv_layer_top());
@@ -59,7 +68,7 @@ static lv_obj_t *create_storage_banner(void)
     lv_obj_set_style_text_font(banner, &lv_font_montserrat_24, 0);
     lv_obj_set_style_pad_all(banner, 8, 0);
     lv_obj_set_style_radius(banner, 6, 0);
-    lv_label_set_text(banner, "SD card not readable (missing, or not FAT32)");
+    lv_obj_set_style_text_align(banner, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(banner, LV_ALIGN_TOP_MID, 0, 8);
     lv_obj_add_flag(banner, LV_OBJ_FLAG_HIDDEN);
     return banner;
@@ -147,6 +156,11 @@ void ui_glue_init(void)
     s_storage_banner = create_storage_banner();
     s_midi_icon = create_midi_icon();
     midi_ble_set_config(config_get());   // defaults until the card is read
+    if (boot_guard_safe_mode()) {
+        show_banner("The teleprompter kept restarting while reading the SD card.\n"
+                    "Connect its USB port to a computer, check the drive for errors\n"
+                    "(Windows: Properties > Tools > Check), then eject it.");
+    }
 }
 
 void ui_glue_handle_event(const app_event_t *event)
@@ -161,10 +175,17 @@ void ui_glue_handle_event(const app_event_t *event)
     case APP_EVT_STORAGE_READY:
         lv_obj_add_flag(s_usb_overlay, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(s_storage_banner, LV_OBJ_FLAG_HIDDEN);
-        if (storage_is_available()) {   // the computer may have taken it back already
-            ESP_LOGI(TAG, "Reloading from the SD card");
-            reload_from_card();
+        if (!storage_is_available()) {   // the computer may have taken it back already
+            break;
         }
+        ESP_LOGI(TAG, "Reloading from the SD card");
+        boot_guard_load_start();
+        reload_from_card();
+        boot_guard_load_done();
+        ESP_LOGI(TAG, "Free internal RAM %u bytes (largest block %u), PSRAM %u",
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                 (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
         break;
     case APP_EVT_ACTION:
         // Only while reading lyrics (dialogs only open on other screens), and not under the USB overlay.
@@ -176,9 +197,9 @@ void ui_glue_handle_event(const app_event_t *event)
         show_midi_state((midi_ble_state_t)event->arg);
         break;
     case APP_EVT_STORAGE_ERROR:
+        boot_guard_load_done();   // the load failed, but didn't crash
         lv_obj_add_flag(s_usb_overlay, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_move_foreground(s_storage_banner);
-        lv_obj_clear_flag(s_storage_banner, LV_OBJ_FLAG_HIDDEN);
+        show_banner("SD card not readable (missing, or not FAT32)");
         break;
     }
 }

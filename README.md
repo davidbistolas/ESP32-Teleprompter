@@ -40,6 +40,8 @@ Default foot controller mapping (MIDI channel 1, changeable in the config file):
 
 Songs go in a `lyrics` folder on the SD card and set lists in a `sets` folder (the device creates `sets` if it's missing).
 
+**Always eject the drive before unplugging it** (Windows: right-click the drive → Eject). Unplugging without ejecting can lose changes the computer hasn't finished writing and damage the card. If that happens, plug it back in and check the drive (Windows: right-click the drive → Properties → Tools → Check). If the device restarts twice in a row while reading the card, it stops reading it at startup and shows a message. The drive still works over USB, so you can repair it, then eject.
+
 **Songs** are `.txt` files using a subset of [LivePrompter's song tags](https://www.liveprompter.com/help/help-lp2/advanced/song-file-tags/), so LivePrompter files work as they are:
 
 ```
@@ -87,12 +89,19 @@ Supported: `{title}`, `{artist}`, `{start_of_chorus}`/`{soc}` and `{end_of_choru
 
 Any setting can be left out. A mistake in the file shows a warning on screen, and the affected setting keeps its default.
 
-**Set lists** are `.set` files in `sets/` that list one song filename from `lyrics/` per line, in performance order. The set list's name is its filename. `.txt` can be left off, and blank lines are ignored. A song that isn't on the card stays in the list, marked "missing".
+**Set lists** are `.set` or `.txt` files in `sets/`, one entry per line, in performance order. LivePrompter's `.txt` set lists work as they are. The set list's name is its filename without the extension. Set lists made on the device are `.set`.
+
+- **A song** can be given by its filename in `lyrics/` (`.txt` can be left off) or by its `{title:}`. Matching ignores case, spaces and punctuation, so `Doesn't Really Matter` finds `Doesn t Really Matter.txt`. A song that isn't on the card stays in the list, marked "missing". The serial log lists lines that match no song.
+- **A line starting with `-`** (`--Encore--`, `---get your guitar---`) is a cue. It shows as a header in the set list. On the lyrics screen, cue lines that follow each other make up one **cue page**, which Next/Last Song stops on like a song. The "next" title also shows upcoming cues, e.g. `get your guitar:  Just Like Heaven`.
+- **Missing songs** show as "missing" in the set list and are skipped on the lyrics screen.
+- Blank lines are ignored. Editing a set list on the device keeps every other line as it was.
 
 ```
+---set one---
 Africa.txt
-99 Red Balloons.txt
-Blister In the Sun
+99 Red Balloons
+--get your guitar--
+Doesn't Really Matter
 ```
 
 ## Repository layout

@@ -110,6 +110,8 @@ static void on_row(lv_event_t *e)
             remove_song(index);
         } else if (s_sort_mode) {
             select_row(index);
+        } else if (!setlist_is_header(index) && song_library_find(setlist_song(index)) == NULL) {
+            ui_toast("That song isn't in the lyrics folder");
         } else {
             ui_lyrics_show(index);
             lv_scr_load_anim(ui_Song_Lyrics, LV_SCR_LOAD_ANIM_MOVE_LEFT, UI_SCREEN_ANIM_MS, 0, false);
@@ -245,11 +247,19 @@ void ui_set_list_refresh(void)
         ui_list_add_note(panel, "No songs yet.\nTap + to add some.");
         return;
     }
+    unsigned number = 0;   // songs are numbered; headers aren't
     for (size_t i = 0; i < n; i++) {
+        char title[140];
+        if (setlist_is_header(i)) {
+            char text[100];
+            setlist_header_text(i, text, sizeof(text));
+            snprintf(title, sizeof(title), "-  %s  -", text);
+            ui_row_set_header(ui_list_add_row(panel, title, NULL, on_row, (void *)(uintptr_t)i));
+            continue;
+        }
         const char *file = setlist_song(i);
         const song_entry_t *song = song_library_find(file);
-        char title[140];
-        snprintf(title, sizeof(title), "%u.  %s", (unsigned)i + 1, song ? song->info.title : file);
+        snprintf(title, sizeof(title), "%u.  %s", ++number, song ? song->info.title : file);
         lv_obj_t *row = ui_list_add_row(panel, title, song ? song->info.artist : "missing",
                                         on_row, (void *)(uintptr_t)i);
         if (song == NULL) {

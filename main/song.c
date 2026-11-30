@@ -12,6 +12,7 @@
 
 #define SONG_FILE_MAX  (64 * 1024)   // songs are ~1-3 KB; refuse anything absurd
 #define LINE_MAX_LEN   512
+#define SONG_LINES_MAX 5000           // stops a damaged file that loops from being read forever
 
 static const char *TAG = "song";
 
@@ -260,9 +261,10 @@ esp_err_t song_load_display_text(const char *path, const song_colors_t *colors, 
     bool in_chorus = false;
     bool ok = true;
     bool any_output = false;
+    int lines = 0;
 
     while (ok && fgets(line, sizeof(line), f)) {
-        if (sb.len > SONG_FILE_MAX) {
+        if (sb.len > SONG_FILE_MAX || ++lines > SONG_LINES_MAX) {
             ESP_LOGW(TAG, "%s is too long, truncated", path);
             break;
         }

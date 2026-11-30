@@ -85,6 +85,28 @@ Items 0–2 come first because they shape the code design: storage locking, cros
 
 ## Decision log
 
+### 2026-11-30: LivePrompter set lists and section headers
+
+**Decision:**
+- **Formats:** `/sets` holds `.set` and `.txt` set lists (LivePrompter writes `.txt`). New set lists are `.set`. Saving an edited set list keeps its extension, and "Save as" copies it.
+- **Lines are kept as written:** a line can be a filename or a song title. `song_library_find()` tries the exact filename first, then a loose match (letters and digits only, ignoring case) on the filename, then on the `{title:}`. Edits only touch the lines they change.
+- **Section headers (cues):** a line starting with `-` is a cue (`--Encore--`, `---get your guitar---`). It's shown in amber, centred and unnumbered on the Set List screen, and can be moved and removed like a song.
+- **Cue pages:** on the lyrics screen, a run of consecutive cue lines is shown together on one page, in the comment colour, titled "Cue". Next/Last (buttons and pedal) stop on it like a song, so a group of cues costs one press. The user preferred this over showing cues at the top of the next song. Tapping a cue in the set list opens its page. The "next" title also lists upcoming cues ("get your guitar:  Just Like Heaven").
+- **Missing songs** (no matching file) are marked in the set list and skipped on the lyrics screen. Tapping one shows a message instead of opening it. Cues separated only by missing songs still form one page.
+- **Memory:** `CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=0`, so plain `malloc` (LVGL widgets, the song index) uses PSRAM. Before, every small allocation went to internal RAM. With 79 songs and 16 set lists, only about 11 KB of internal RAM was left, and `fopen` aborted when it couldn't create its lock. Now about 72 KB is left after loading. The LVGL draw buffer (80 KB) stays in internal RAM on purpose, for speed.
+
+### 2026-11-30: SD card handoff hardening
+
+**Problem:** after the drive was unplugged without ejecting, the card was damaged (a set list file couldn't be opened, even on Windows) and the device restarted over and over.
+
+**Decision:**
+- **No unmounting under an open file:** esp_tinyusb unmounts the filesystem as soon as a computer connects, even while the app is reading. At startup the app spends about 2 s reading the card, which overlaps with Windows connecting. Rule now: the app touches the card only from the LVGL task with the LVGL lock held. The `MOUNT_START` handler takes the same lock, so the handoff waits for the app to finish.
+- **Waking from suspend reconnects the USB:** without VBUS sensing, unplugging the cable looks like a bus suspend, so the card goes back to the app. If the bus later resumes (the computer woke up), the device drops off the bus for 1 s and reconnects. The computer then reads the disk fresh instead of writing from a cached view the app may have changed. This only happens if the card was taken from the computer on suspend.
+- **Boot-loop guard (`boot_guard`):** a count of failed loads is kept in RTC memory, which survives a crash restart. A load runs from the FAT mount in `storage_init()` to the end of `reload_from_card()`. If the device crashed during a load on two starts in a row, the next start is in safe mode: the card is offered only to a computer over USB and isn't mounted for the app. A banner says to check the drive on a computer. When the computer ejects the card, it is loaded as usual.
+- **Limits on reads:** caps on songs (2000), set lists and set list lines (500), and lyric lines (5000), so a folder or file that loops on a damaged card can't hang the device.
+
+Not fixable on the device: data Windows hadn't written yet when the cable was pulled is lost. The README says to eject first, and to run Windows' drive check if the cable was pulled.
+
 ### 2026-11-30: Bluetooth MIDI implementation
 
 **Decision:**
@@ -260,6 +282,8 @@ Superseded the same day by the multiple-set-lists decision above. The original r
 - SquareLine Studio doesn't offer `lv_list`, so the list must be created in code. That code lives in hand-written files (`ui_events.c` or the host project), never in generated files, so it survives re-exports.
 
 ## Open questions
+
+- **The Set List "Save" button is misleading (to fix in the UI design).** Changes are already saved as they're made, and Save makes a *copy* under a new name. In testing, the natural reaction after editing a set was to press Save, expecting it to save the changes. Options: rename or re-icon the button ("Save as copy" / "Duplicate"), show "Saved" briefly after each edit, or both.
 
 - **Renaming set lists** on the device (Save a copy + delete works for now).
 - **Naming:** "Sort" may suggest A→Z sorting; consider "Reorder" for the button label.

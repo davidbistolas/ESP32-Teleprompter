@@ -34,6 +34,7 @@ lv_obj_t *ui_list_add_row(lv_obj_t *panel, const char *title, const char *detail
                           lv_event_cb_t cb, void *user_data);
 void ui_row_set_mark(lv_obj_t *row, bool shown);
 void ui_row_set_detail_warning(lv_obj_t *row);    // detail text in red
+void ui_row_set_header(lv_obj_t *row);            // set list section header: no background, centred amber text
 void ui_list_set_state_all(lv_obj_t *panel, lv_state_t state, bool on);
 
 /* A short message near the bottom of the screen that goes away by itself. */

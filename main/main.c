@@ -10,6 +10,7 @@
 #include "esp_lv_adapter.h"
 #include "app_events.h"
 #include "board_io.h"
+#include "boot_guard.h"
 #include "midi_ble.h"
 #include "nvs_flash.h"
 #include "storage.h"
@@ -19,8 +20,11 @@
 
 static const char *TAG = "teleprompter";
 
+
 void app_main(void)
 {
+    boot_guard_init();   // before anything reads the card
+
     const esp_lv_adapter_rotation_t rotation = ESP_LV_ADAPTER_ROTATE_0;
     const esp_lv_adapter_tear_avoid_mode_t tear_mode = ESP_LV_ADAPTER_TEAR_AVOID_MODE_DEFAULT_RGB;
 
@@ -70,7 +74,12 @@ void app_main(void)
 
     // After app_events_init(), so the first "card ready" or "no card" event isn't lost.
     // A missing card is reported on screen; the rest of the UI still runs.
-    if (storage_init() != ESP_OK) {
+    // The guard brackets the FAT mount too: a damaged card can crash it.
+    bool safe_mode = boot_guard_safe_mode();
+    if (!safe_mode) {
+        boot_guard_load_start();   // done once ui_glue has read the card
+    }
+    if (storage_init(!safe_mode) != ESP_OK) {
         ESP_LOGW(TAG, "Continuing without the SD card");
     }
 

@@ -1,6 +1,7 @@
 idf_component_register(
     SRCS
         "main.c"
+        "boot_guard.c"
         "midi_ble.c"
         "app_events.c"
         "board_io.c"

@@ -130,6 +130,14 @@ void ui_row_set_detail_warning(lv_obj_t *row)
     lv_obj_set_style_text_color(lv_obj_get_child(row, ROW_DETAIL), lv_palette_lighten(LV_PALETTE_RED, 1), 0);
 }
 
+void ui_row_set_header(lv_obj_t *row)
+{
+    lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0);   // the pressed/selected/remove looks still apply
+    lv_obj_t *t = lv_obj_get_child(row, ROW_TITLE);
+    lv_obj_set_style_text_color(t, lv_color_hex(0xFFB74D), 0);
+    lv_obj_set_style_text_align(t, LV_TEXT_ALIGN_CENTER, 0);
+}
+
 void ui_list_set_state_all(lv_obj_t *panel, lv_state_t state, bool on)
 {
     uint32_t n = lv_obj_get_child_cnt(panel);

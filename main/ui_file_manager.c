@@ -25,7 +25,7 @@ static void update_marks(void)
     size_t n = song_library_count();
     for (size_t i = 0; i < n; i++) {
         lv_obj_t *row = lv_obj_get_child(ui_File_Manager_Panel, (int32_t)i);
-        ui_row_set_mark(row, setlist_find(song_library_get(i)->filename) >= 0);
+        ui_row_set_mark(row, setlist_find(song_library_get(i)) >= 0);
     }
 }
 
@@ -39,14 +39,14 @@ static void on_row(lv_event_t *e)
     if (song == NULL || setlist_current_name() == NULL) {
         return;
     }
-    int pos = setlist_find(song->filename);
+    int pos = setlist_find(song);
     esp_err_t err = pos >= 0 ? setlist_remove((size_t)pos) : setlist_append(song->filename);
     if (err == ESP_ERR_INVALID_STATE) {
         ui_toast("The SD card isn't available");
     } else if (err != ESP_OK) {
         ui_toast("Couldn't save the set list");
     }
-    ui_row_set_mark(lv_event_get_target(e), setlist_find(song->filename) >= 0);
+    ui_row_set_mark(lv_event_get_target(e), setlist_find(song) >= 0);
 }
 
 static void on_screen(lv_event_t *e)

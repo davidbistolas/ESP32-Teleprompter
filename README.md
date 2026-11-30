@@ -2,19 +2,17 @@
 
 A hands-free lyrics teleprompter for live musicians. Build your set lists, put the device on a mic stand or the floor, and page through songs with a Bluetooth MIDI foot controller while you play.
 
-> **Status:** early development. The touchscreen UI is designed. The firmware (storage, USB, Bluetooth MIDI) is in progress.
+> **Status:** beta development. The touchscreen UI is designed. The firmware (storage, USB, Bluetooth MIDI) has been built and is being tested.
 
-## Vibe-coded with Claude
 
-This project is being **vibe-coded with [Claude](https://claude.ai)** (Anthropic's AI assistant, via Claude Code). The human, David Bistolas, makes the design decisions, lays out the UI and tests on real hardware. Claude writes most of the firmware and keeps the design notes. Expect the code to read accordingly, and please review it before trusting it with your gig.
-
-## Features (planned)
+## Features  
 
 - **Set lists:** create, load, reorder and edit set lists on the device.
-- **Lyrics view:** large, readable text with fixed-step scrolling.
+- **Lyrics view:** large, readable text with fixed-step scrolling. Uses a subset of the format [LivePrompter](https://www.liveprompter.com/) uses.
 - **Foot control:** Next Song, Previous Song, Scroll Up and Scroll Down from a Bluetooth MIDI foot controller.
 - **USB disk mode:** plug the device into a computer and it appears as a drive, so you can copy songs and set lists onto the SD card.
 - **Plain-text files:** songs and set lists are simple text files you can edit in any editor.
+- **Config Screen:** set the MIDI CC numbers, font size and scroll distance in a file on the SD card, with no recompiling, right on the device.
 - **Config file:** set the MIDI CC numbers, font size and scroll distance in a file on the SD card, with no recompiling.
 
 ## Hardware

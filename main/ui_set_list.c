@@ -4,7 +4,7 @@
  *   tap a song           open it on the Song Lyrics screen
  *   long-press a song    sort mode, with that song selected
  *   Sort                 sort mode on/off; in sort mode a tap selects a song
- *                        and Move Up/Down move it
+ *                        or cue line, and Move Up/Down move it
  *   Remove Song          in sort mode: remove the selected song;
  *                        otherwise: the next tap on a song removes it
  *   Save                 save a copy under a new name
@@ -124,7 +124,7 @@ static void on_sort(lv_event_t *e)
     if (lv_event_get_code(e) == LV_EVENT_VALUE_CHANGED) {
         set_sort_mode(lv_obj_has_state(ui_Sort, LV_STATE_CHECKED));
         if (s_sort_mode && setlist_count() > 0) {
-            ui_toast("Tap a song, then move it with the arrows");
+            ui_toast("Tap a song or cue, then move it with the arrows");
         }
     }
 }

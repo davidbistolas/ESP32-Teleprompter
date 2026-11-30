@@ -132,7 +132,11 @@ void ui_row_set_detail_warning(lv_obj_t *row)
 
 void ui_row_set_header(lv_obj_t *row)
 {
-    lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0);   // the pressed/selected/remove looks still apply
+    // No background normally, but keep the pressed/selected/remove looks (they only set a colour).
+    lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(row, LV_OPA_COVER, LV_STATE_PRESSED);
+    lv_obj_set_style_bg_opa(row, LV_OPA_COVER, LV_STATE_CHECKED);
+    lv_obj_set_style_bg_opa(row, LV_OPA_COVER, LV_STATE_USER_1);
     lv_obj_t *t = lv_obj_get_child(row, ROW_TITLE);
     lv_obj_set_style_text_color(t, lv_color_hex(0xFFB74D), 0);
     lv_obj_set_style_text_align(t, LV_TEXT_ALIGN_CENTER, 0);

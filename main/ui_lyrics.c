@@ -80,6 +80,132 @@ static size_t cue_end(size_t index)
     return i;
 }
 
+/* ---------- wrapping coloured text ----------
+ *
+ * LVGL 8 resets the label's recolour state at the start of every drawn line, so a
+ * "#RRGGBB ...#" span that wraps onto a second line loses its colour there, and its
+ * closing '#' is taken as the start of a new colour code (eating the next characters).
+ * So the text is wrapped here, with LVGL's own line breaking for the label's font and
+ * width: at each wrap point an open span is closed, and reopened on the next line.
+ */
+
+typedef struct {
+    char *buf;
+    size_t len, cap;
+    bool ok;
+} outbuf_t;
+
+static void out_append(outbuf_t *o, const char *s, size_t n)
+{
+    if (!o->ok) {
+        return;
+    }
+    if (o->len + n + 1 > o->cap) {
+        size_t cap = (o->len + n + 1) * 2;
+        char *p = realloc(o->buf, cap);
+        if (p == NULL) {
+            o->ok = false;
+            return;
+        }
+        o->buf = p;
+        o->cap = cap;
+    }
+    memcpy(o->buf + o->len, s, n);
+    o->len += n;
+    o->buf[o->len] = '\0';
+}
+
+/* Follow the recolour codes through s[0..n): is a colour span open at the end, and
+ * with which code ("#RRGGBB ")? Same states as LVGL's lv_draw_label(). */
+static bool span_open_after(const char *s, size_t n, char code[9])
+{
+    enum { WAIT, PAR, IN } state = WAIT;
+    size_t par_start = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (s[i] == '#') {
+            if (state == WAIT) {
+                state = PAR;
+                par_start = i + 1;
+            } else {
+                state = WAIT;   // "##" is a literal '#'; '#' in a span closes it
+            }
+        } else if (state == PAR && s[i] == ' ') {
+            size_t len = i - par_start;
+            snprintf(code, 9, "#%.*s ", (int)(len < 6 ? len : 6), s + par_start);
+            state = IN;
+        }
+    }
+    return state == IN;
+}
+
+/* text, with a line break wherever the label would wrap, and colour spans closed and
+ * reopened around each break. NULL if out of memory. */
+static char *wrap_for_label(const char *text, lv_obj_t *label)
+{
+    const lv_font_t *font = lv_obj_get_style_text_font(label, LV_PART_MAIN);
+    lv_coord_t space = lv_obj_get_style_text_letter_space(label, LV_PART_MAIN);
+    lv_coord_t width = lv_obj_get_content_width(label);
+    outbuf_t o = { .ok = true };
+    out_append(&o, "", 0);
+    if (width <= 0) {
+        out_append(&o, text, strlen(text));
+        return o.ok ? o.buf : (free(o.buf), NULL);
+    }
+
+    char *line = NULL;   // the rest of the current line, with its colour code put back
+    while (o.ok && *text) {
+        const char *nl = strchr(text, '\n');
+        size_t len = nl ? (size_t)(nl - text) : strlen(text);
+        free(line);
+        line = strndup(text, len);
+        if (line == NULL) {
+            o.ok = false;
+            break;
+        }
+        for (;;) {
+            size_t rest = strlen(line);
+            uint32_t n = _lv_txt_get_next_line(line, font, space, width, NULL, LV_TEXT_FLAG_RECOLOR);
+            if (n == 0 || n >= rest) {
+                out_append(&o, line, rest);
+                break;
+            }
+            char code[9];
+            bool open = span_open_after(line, n, code);
+            out_append(&o, line, n);
+            out_append(&o, open ? "#\n" : "\n", open ? 2 : 1);
+            char *next = malloc(strlen(code) + rest - n + 1);
+            if (next == NULL) {
+                o.ok = false;
+                break;
+            }
+            sprintf(next, "%s%s", open ? code : "", line + n);
+            free(line);
+            line = next;
+        }
+        text += len;
+        if (*text == '\n') {
+            out_append(&o, "\n", 1);
+            text++;
+        }
+    }
+    free(line);
+    if (!o.ok) {
+        free(o.buf);
+        return NULL;
+    }
+    return o.buf;
+}
+
+/* Set the lyrics label's text (coloured spans wrapped safely). */
+static void set_lyrics_text(const char *text)
+{
+    lv_obj_t *label = ui_Lyric_Container_Text_View;
+    lv_obj_update_layout(label);   // for its current width
+    char *wrapped = wrap_for_label(text, label);
+    lv_label_set_text(label, wrapped ? wrapped : text);
+    free(wrapped);
+}
+
 static const char *song_title(size_t index)
 {
     const song_entry_t *song = song_library_find(setlist_song(index));
@@ -137,7 +263,7 @@ static void show_cue_page(size_t index)
         }
     }
     lv_label_set_text(ui_Current_Song_Title, "Cue");
-    lv_label_set_text(ui_Lyric_Container_Text_View, text);
+    set_lyrics_text(text);
     show_next_title(end);
 }
 
@@ -150,7 +276,7 @@ static void show_song(size_t index)
     const app_config_t *cfg = config_get();
     const song_colors_t colors = { .chorus = cfg->lyrics.chorus_color, .comment = cfg->lyrics.comment_color };
     if (storage_is_available() && song_load_display_text(path, &colors, &text) == ESP_OK) {
-        lv_label_set_text(ui_Lyric_Container_Text_View, text);   // LVGL copies it
+        set_lyrics_text(text);   // LVGL copies it
         free(text);
     } else {
         // The file was there when the card was indexed: the card is with the computer, or failed.

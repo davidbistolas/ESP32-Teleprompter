@@ -165,7 +165,7 @@ Doesn't Really Matter
 
 ## Building
 
-An **ESP-IDF 5.5.x** project, based on Waveshare's `08_lvgl_v8_demo` example for this board.
+An **ESP-IDF 5.5.x** project (tested with 5.5.6; 6.x isn't supported yet), based on Waveshare's `08_lvgl_v8_demo` example for this board. The ESP-IDF component manager downloads LVGL 8.3.11 and the other dependencies on the first build.
 
 ```
 idf.py set-target esp32s3
@@ -173,7 +173,14 @@ idf.py build
 idf.py -p COMx flash monitor
 ```
 
-Flash over the board's **UART** USB-C port. So far the firmware only shows the touchscreen UI; the lists are empty. Build instructions will be added once the first firmware runs on the board.
+The board has two USB-C ports:
+
+- **UART:** for flashing and the serial log.
+- **USB:** shows the SD card to the computer as a drive.
+
+**Eject the drive before you flash.** Flashing restarts the board, which is the same as unplugging it without ejecting.
+
+To start, put a FAT32 microSD card in the board with your songs in `lyrics/` and your set lists in `sets/` (see File formats). The device writes a default `config.json` the first time it starts.
 
 ## Credits
 

@@ -40,15 +40,6 @@ void ui_event_Remove_Set_List(lv_event_t * e)
     }
 }
 
-void ui_event_Config(lv_event_t * e)
-{
-    lv_event_code_t event_code = lv_event_get_code(e);
-
-    if(event_code == LV_EVENT_CLICKED) {
-        tp_remove_set_list(e);
-    }
-}
-
 // build funtions
 
 void ui_Set_List_Picker_screen_init(void)
@@ -136,7 +127,6 @@ void ui_Set_List_Picker_screen_init(void)
 
     lv_obj_add_event_cb(ui_Add_Set_List, ui_event_Add_Set_List, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Remove_Set_List, ui_event_Remove_Set_List, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(ui_Config, ui_event_Config, LV_EVENT_ALL, NULL);
     uic_Set_List_Picker = ui_Set_List_Picker;
     uic_Set_List_Picker_Container = ui_Set_List_Picker_Container;
     uic_Set_List_Picker_Panel = ui_Set_List_Picker_Panel;

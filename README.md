@@ -52,10 +52,13 @@ The device can be controlled via bluetooth midi as well. I've paired it with the
 https://github.com/user-attachments/assets/4fb8d218-c94f-4c7a-8540-c1beec5043c2
 
 
-
-
-
 The buttons are set to send cc 20, 21, 22 and 23- for last song, next song, scroll up, scroll down functionality. 
+
+AND - it's configurable on the device:
+
+![Settings](/images/settings-1.jpg)
+![Settings](/images/settings-3.jpg)
+
 
 ## Hardware
 
